@@ -156,11 +156,11 @@
       <!-- ================= ฝั่งซ้าย (7 คอลัมน์): ตั้งค่าชุดสื่อการสอนครบ 7 หัวข้อ ================= -->
       <div class="space-y-5 lg:col-span-7">
 
-        <!-- หัวข้อ 7 (วางไว้บนสุดเพื่อให้วิเคราะห์เนื้อหาก่อนตั้งค่าได้ทันที) -->
+        <!-- หัวข้อ 0: อัปโหลดไฟล์เนื้อหาเพื่อให้ AI วิเคราะห์ -->
         <section id="uploadDropZone" class="rounded-3xl border-2 border-dashed border-grape/45 bg-white p-5 shadow-panel transition-colors">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-grape/15 font-display text-sm font-bold text-grape">7</span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-grape/15 font-display text-sm font-bold text-grape">0</span>
               <div>
                 <h2 class="font-display text-lg font-bold text-ink">อัปโหลดไฟล์เนื้อหาเพื่อให้ AI วิเคราะห์</h2>
                 <p class="text-xs text-inkSoft">แนบไฟล์ใบความรู้/หน้าหนังสือเรียน เพื่อให้ระบบดึงประเด็นสำคัญ คำศัพท์หลัก และตั้งค่าให้ตรงเนื้อหาอัตโนมัติ</p>
@@ -236,6 +236,12 @@
             <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-mango/20 font-display text-sm font-bold text-mangoEdge">1</span>
             <div>
               <h2 class="font-display text-lg font-bold text-ink">วิชา หัวข้อบทเรียน ระดับชั้น &amp; อัตลักษณ์ร่วม</h2>
+        <!-- หัวข้อ 1: วิชา หัวข้อบทเรียน โทนสี และแบนเนอร์ -->
+        <section class="rounded-3xl border border-[#EFE5D8] bg-white p-5 shadow-panel">
+          <div class="mb-4 flex items-center gap-2.5 border-b border-[#F3EAE0] pb-3">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-mango/20 font-display text-sm font-bold text-mangoEdge">1</span>
+            <div>
+              <h2 class="font-display text-lg font-bold text-ink">ข้อมูลบทเรียน โทนสีธีม &amp; แบนเนอร์ร่วม</h2>
               <p class="text-xs text-inkSoft">ข้อมูลส่วนนี้จะถูกล็อกลงใน SERIES_IDENTITY เพื่อให้ทุกเว็บในชุดตรงเรื่องและธีมเดียวกัน 100%</p>
             </div>
           </div>
@@ -255,12 +261,6 @@
           <div class="mb-4">
             <label for="topicInput" class="mb-1 block text-xs font-bold text-ink">หัวข้อบทเรียน / หน่วยการเรียนรู้ <span class="text-rose-500">*</span></label>
             <input type="text" id="topicInput" placeholder="เช่น อัลกอริทึมเบื้องต้น, ระบบสุริยะ, คำเป็น คำตาย" class="w-full rounded-2xl border border-[#E7DCCD] bg-surfaceAlt/60 px-3.5 py-2.5 text-sm font-semibold text-ink focus:border-mango focus:bg-white focus:outline-none focus:ring-2 focus:ring-mango/25" />
-          </div>
-
-          <!-- ระดับชั้น -->
-          <div class="mb-4 rounded-2xl bg-surfaceAlt/70 p-3.5">
-            <label class="mb-2 block text-xs font-bold text-ink">ระดับชั้นผู้เรียน (อ.1 – อุดมศึกษา)</label>
-            <div id="gradeGroups" class="space-y-2"></div>
           </div>
 
           <!-- ชื่อโรงเรียนและผู้สอน -->
@@ -330,6 +330,18 @@
           </div>
         </section>
 
+        <!-- หัวข้อ 2: ระดับชั้นผู้เรียน -->
+        <section class="rounded-3xl border border-[#EFE5D8] bg-white p-5 shadow-panel">
+          <div class="mb-3 flex items-center gap-2.5 border-b border-[#F3EAE0] pb-3">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-mint/15 font-display text-sm font-bold text-mintEdge">2</span>
+            <div>
+              <h2 class="font-display text-lg font-bold text-ink">เลือกระดับชั้นผู้เรียน</h2>
+              <p class="text-xs text-inkSoft">เพื่อให้ AI ปรับระดับภาษา ความยากง่ายของเนื้อหา และรูปแบบกิจกรรมให้เหมาะกับช่วงวัย</p>
+            </div>
+          </div>
+          <div id="gradeGroups" class="space-y-2.5"></div>
+        </section>
+
         <!-- หัวข้อ 3: รูปแบบใบความรู้ (01-knowledge.html) -->
         <section class="rounded-3xl border border-[#EFE5D8] bg-white p-5 shadow-panel">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#F3EAE0] pb-3">
@@ -369,47 +381,89 @@
 
           <div id="exercisesBodyWrap" class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-inkSoft">เลือกรูปแบบตอนของแบบฝึกหัด (ผสมได้หลายรูปแบบ):</span>
-              <span id="exerciseCountBadge" class="rounded-full bg-berry/10 px-3 py-1 text-xs font-bold text-berry">เลือกแล้ว 2 ตอน</span>
+              <span class="text-xs font-bold text-inkSoft">เลือกรูปแบบตอนของแบบฝึกหัด (แต่ละรูปแบบจะกลายเป็น ตอนที่ 1, ตอนที่ 2, ...):</span>
+              <span id="exerciseCountBadge" class="rounded-full bg-berry/10 px-3 py-1 text-xs font-bold text-berry">เลือกแล้ว 3 ตอน</span>
             </div>
 
             <div id="exerciseGrid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surfaceAlt px-4 py-3">
-              <span class="text-xs font-bold text-ink">จำนวนข้อต่อตอน:</span>
-              <div id="exerciseItemCountBtns" class="flex flex-wrap gap-1.5"></div>
+            <!-- กำหนดจำนวนข้อต่อตอน + คะแนนต่อข้อ + สรุปคะแนนรวม -->
+            <div class="space-y-2.5 rounded-2xl bg-surfaceAlt px-4 py-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-ink">จำนวนข้อต่อตอน:</span>
+                <div id="exerciseItemCountBtns" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#EAE0D2] pt-2.5">
+                <span class="text-xs font-bold text-ink">คะแนนต่อข้อ:</span>
+                <div id="exercisePointsPerItemBtns" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#EAE0D2] pt-2 text-xs">
+                <span class="font-semibold text-inkSoft">สรุปโครงสร้างใบงานทั้งหมด:</span>
+                <span id="exerciseScoreSummary" class="rounded-full bg-white px-3 py-1 font-bold text-berry shadow-sm">3 ตอน · 15 ข้อ · เต็ม 15 คะแนน</span>
+              </div>
             </div>
 
-            <!-- กล่องตั้งค่าระบบพิมพ์ / ดาวน์โหลดใบงาน PDF กระดาษ A4 (Selective Print) -->
-            <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/85 p-4">
+            <!-- กล่องตั้งค่าระบบ Print Studio เลือกพิมพ์เฉพาะตอนที่ต้องการ (Selective Part Print) -->
+            <div class="rounded-2xl border-2 border-sky-300 bg-sky-50/90 p-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-sky-950 sm:text-sm">
                   <input type="checkbox" id="exercisePdfEnabled" checked class="h-4 w-4 rounded accent-sky-600" />
-                  <span>🖨️ ระบบพิมพ์ / ดาวน์โหลดใบงาน PDF (กระดาษ A4)</span>
+                  <span>🖨️ ระบบ Print Studio เลือกพิมพ์เฉพาะตอนที่ต้องการ (Selective Part Print)</span>
                 </label>
-                <span class="rounded-full bg-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-sky-950">เลือกพิมพ์เฉพาะตอนได้</span>
+                <span class="rounded-full bg-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-sky-950">บังคับระดับสูงสุด</span>
               </div>
 
-              <div id="exercisePdfSubOpts" class="mt-3 space-y-2.5 pl-1 text-xs text-ink sm:pl-6">
+              <div id="exercisePdfSubOpts" class="mt-3 space-y-2 text-xs text-ink">
                 <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-sky-200 bg-white/90 p-2.5">
                   <input type="checkbox" id="pdfOptSelective" checked class="mt-0.5 h-4 w-4 rounded accent-sky-600" />
                   <div>
-                    <strong class="text-sky-950">✅ เลือกพิมพ์เฉพาะชุด/ตอนใบงานที่ต้องการ (Selective Print)</strong>
-                    <p class="mt-0.5 text-[11px] text-inkSoft">ไม่บังคับพิมพ์ทุกใบงานรวมกัน — มี Checkbox เลือกตอนก่อนพิมพ์ (เลือกทุกตอน/ล้างการเลือก) และปุ่ม <strong>"🖨️ พิมพ์เฉพาะตอนนี้"</strong> ที่มุมขวาบนของใบงานแต่ละตอน พร้อมซ่อนตอนที่ไม่ได้เลือกด้วย <code class="rounded bg-sky-50 px-1">.print-hidden</code> / <code class="rounded bg-sky-50 px-1">#print-render-target</code></p>
+                    <strong class="text-sky-950">(1) แถบ Checkbox เลือกตอนใบงานใน Print Studio + ปุ่มเลือกทั้งหมด/ล้างทั้งหมด</strong>
+                    <p class="mt-0.5 text-[11px] text-inkSoft">แสดงแถบเลือกตอนแบบถาวรใต้แถบปุ่มพิมพ์หลัก ห้ามซ่อนไว้ในเมนู เพื่อติ๊กเลือกพิมพ์เฉพาะตอนที่ต้องการได้ทันที</p>
                   </div>
                 </label>
-                <label class="flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" id="pdfOptModes" checked class="h-3.5 w-3.5 rounded accent-sky-600" />
-                  <span>โหมดสลับพิมพ์ 2 ฉบับ: <strong>ฉบับนักเรียน</strong> (เว้นที่เขียนคำตอบ) / <strong>ฉบับเฉลยครู</strong> (แสดงเฉลยครบ)</span>
+                <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-sky-200 bg-white/90 p-2.5">
+                  <input type="checkbox" id="pdfOptPartBtn" checked class="mt-0.5 h-4 w-4 rounded accent-sky-600" />
+                  <div>
+                    <strong class="text-sky-950">(2) ปุ่มลัด "🖨️ พิมพ์เฉพาะตอนนี้" ที่มุมขวาบนของใบงานแต่ละตอน</strong>
+                    <p class="mt-0.5 text-[11px] text-inkSoft">กดจากหน้าเว็บหลักแล้วเปิด Print Studio โดยติ๊กเลือกเฉพาะตอนนั้นเพียงตอนเดียวอัตโนมัติ</p>
+                  </div>
                 </label>
-                <label class="flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" id="pdfOptHeader" checked class="h-3.5 w-3.5 rounded accent-sky-600" />
-                  <span>หัวกระดาษใบงานมาตรฐานครูไทย (ชื่อโรงเรียน, วิชา, เรื่อง, ชื่อ-นามสกุล, ชั้น, เลขที่, ช่องคะแนน)</span>
+                <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-sky-200 bg-white/90 p-2.5">
+                  <input type="checkbox" id="pdfOptDynamicScore" checked class="mt-0.5 h-4 w-4 rounded accent-sky-600" />
+                  <div>
+                    <strong class="text-sky-950">(3) คำนวณคะแนนเต็มบนหัวกระดาษ A4 ใหม่ตามตอนที่เลือกแบบ Real-time</strong>
+                    <p class="mt-0.5 text-[11px] text-inkSoft">ช่องคะแนนมุมขวาบน (<code class="rounded bg-sky-50 px-1">....... / dynamicMaxScore</code>) ปรับตามผลรวมคะแนนเฉพาะตอนที่ติ๊กเลือกเท่านั้น ไม่ฮาร์ดโค้ดคะแนนรวมทุกตอน</p>
+                  </div>
                 </label>
-                <label class="flex cursor-pointer items-center gap-2">
-                  <input type="checkbox" id="pdfOptGoogleSites" checked class="h-3.5 w-3.5 rounded accent-sky-600" />
-                  <span>จัดหน้า A4 แนวตั้ง (<code class="rounded bg-white px-1">break-inside: avoid</code>) + Print Studio 3 ทางเลือกรองรับ Google Sites</span>
+                <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-sky-200 bg-white/90 p-2.5">
+                  <input type="checkbox" id="pdfOptModesAnd3Ways" checked class="mt-0.5 h-4 w-4 rounded accent-sky-600" />
+                  <div>
+                    <strong class="text-sky-950">(4) ฉบับนักเรียน / ฉบับเฉลยครู + ปุ่มพิมพ์ 3 ทางเลือก (Google Sites 100%)</strong>
+                    <p class="mt-0.5 text-[11px] text-inkSoft">หัวกระดาษมาตรฐานครูไทย พร้อมปุ่ม (1) สั่งพิมพ์ทันที, (2) เปิดแท็บใหม่พิมพ์, (3) ดาวน์โหลด (.html) ที่สร้างจากตอนที่เลือกจริงเท่านั้น</p>
+                  </div>
                 </label>
+                <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-dashed border-sky-300 bg-white/75 p-2.5">
+                  <input type="checkbox" id="pdfOptPageBreak" class="mt-0.5 h-4 w-4 rounded accent-sky-600" />
+                  <div>
+                    <strong class="text-sky-900">(5) ตัวเลือกเสริม: แบ่งขึ้นหน้าใหม่ทุกตอน (1 ตอนต่อหน้า A4) เป็นค่าเริ่มต้น</strong>
+                    <p class="mt-0.5 text-[11px] text-inkSoft">ใส่ <code class="rounded bg-sky-50 px-1">page-break-after: always</code> ระหว่างแต่ละตอนเมื่อพิมพ์หลายตอนพร้อมกัน (ผู้ใช้ยังติ๊กสลับใน Print Studio ได้)</p>
+                  </div>
+                </label>
+
+                <!-- กล่องแสดงตัวอย่างหน้าตาแถบเลือกตอนที่จะปรากฏใน Print Studio แบบอัปเดตสด -->
+                <div class="mt-3 overflow-hidden rounded-2xl border border-emerald-700/30 bg-white shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-900 px-3 py-2 text-[11px] text-white">
+                    <span class="font-bold"><i class="fa-solid fa-eye mr-1 text-amber-300"></i>ตัวอย่างหน้าตาแถบเลือกตอนที่จะปรากฏใน Print Studio (ลองคลิกทดสอบได้)</span>
+                    <div class="flex items-center gap-1">
+                      <span class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold">ฉบับนักเรียน</span>
+                      <span class="rounded bg-emerald-800 px-2 py-0.5 text-[10px] text-emerald-200">ฉบับเฉลยครู</span>
+                      <span class="rounded bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-950">🖨️ พิมพ์</span>
+                    </div>
+                  </div>
+                  <div id="worksheetPrintBarPreview" class="bg-emerald-50/90 p-3 text-xs">
+                    <!-- เรนเดอร์แบบสดด้วย JavaScript -->
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -869,14 +923,14 @@
     // ------------------------- 1. ชุดข้อมูลตัวเลือกหลัก -------------------------
 
     const SUBJECTS = [
-      { id: 'วิทยาการคำนวณ', label: 'วิทยาการคำนวณ', icon: '💻', code: 'code' },
-      { id: 'วิทยาศาสตร์และเทคโนโลยี', label: 'วิทยาศาสตร์', icon: '🔬', code: 'sci' },
-      { id: 'คณิตศาสตร์', label: 'คณิตศาสตร์', icon: '📐', code: 'math' },
-      { id: 'ภาษาไทย', label: 'ภาษาไทย', icon: '📖', code: 'thai' },
       { id: 'สังคมศึกษา ศาสนา และวัฒนธรรม', label: 'สังคมศึกษาฯ', icon: '🌍', code: 'soc' },
       { id: 'ประวัติศาสตร์', label: 'ประวัติศาสตร์', icon: '🏛️', code: 'hist' },
+      { id: 'วิทยาการคำนวณ', label: 'วิทยาการคำนวณ/Coding', icon: '💻', code: 'code' },
+      { id: 'ภาษาไทย', label: 'ภาษาไทย', icon: '📖', code: 'thai' },
+      { id: 'คณิตศาสตร์', label: 'คณิตศาสตร์', icon: '📐', code: 'math' },
+      { id: 'วิทยาศาสตร์และเทคโนโลยี', label: 'วิทยาศาสตร์', icon: '🔬', code: 'sci' },
       { id: 'ภาษาอังกฤษ', label: 'ภาษาอังกฤษ', icon: '🔤', code: 'eng' },
-      { id: 'สุขศึกษาและศิลปะ', label: 'สุขศึกษา/ศิลปะ', icon: '🎨', code: 'art' },
+      { id: 'อิสลามศึกษา', label: 'อิสลามศึกษา', icon: '🕌', code: 'isl' },
       { id: 'custom', label: 'ระบุวิชาเอง...', icon: '✏️', code: 'edu' },
     ];
 
@@ -985,10 +1039,10 @@
       },
       {
         id: 'relationship',
-        name: 'วิเคราะห์ความสัมพันธ์',
+        name: 'วิเคราะห์ความสัมพันธ์/สถานการณ์',
         icon: '🔗',
-        desc: 'จัดหมวดหมู่ หรือเชื่อมโยงเหตุ-ผลแบบคลิก/ลากวาง',
-        spec: 'แบบวิเคราะห์ความสัมพันธ์ (Categorization / Cause-Effect): ให้ผู้เรียนจัดกลุ่มการ์ดลงหมวดหมู่หรือเชื่อมโยงเหตุ-ผล รองรับทั้งคลิกเลือกและลากวางพร้อมคำอธิบายเหตุผล'
+        desc: 'จัดหมวดหมู่ วิเคราะห์สถานการณ์ หรือเชื่อมโยงเหตุ-ผลแบบคลิก/ลากวาง',
+        spec: 'แบบวิเคราะห์ความสัมพันธ์/สถานการณ์ (Categorization / Scenario Analysis): ให้ผู้เรียนจัดกลุ่มการ์ดลงหมวดหมู่ วิเคราะห์สถานการณ์ หรือเชื่อมโยงเหตุ-ผล รองรับทั้งคลิกเลือกและลากวางพร้อมคำอธิบายเหตุผล'
       },
       {
         id: 'true_false',
@@ -1167,12 +1221,15 @@
         exercisesEnabled: true,
         exercises: ['short_answer', 'relationship', 'true_false'],
         exerciseItemCount: 5,
+        exercisePointsPerItem: 1,
+        previewSelectedPartIds: null,
         exercisePdf: {
           enabled: true,
           selective: true,
-          modes: true,
-          header: true,
-          googleSites: true
+          partButton: true,
+          dynamicScore: true,
+          modesAnd3Ways: true,
+          pageBreakPerPart: false
         },
 
         // หัวข้อ 5: กิจกรรมเกม (เลือกได้หลายเกม, 1 เกม = 1 เว็บแอป)
@@ -1720,30 +1777,55 @@
       if (app.type === 'worksheet') {
         const selectedEx = EXERCISES.filter(e => state.exercises.includes(e.id));
         const exList = selectedEx.length > 0 ? selectedEx : [EXERCISES[0]];
-        const partLabels = exList.map((ex, i) => `ตอนที่ ${i + 1}: ${ex.name} (${state.exerciseItemCount} ข้อ)`);
+        const scorePerPart = state.exerciseItemCount * state.exercisePointsPerItem;
+        const totalMaxScore = exList.length * scorePerPart;
+        const partListDetailed = exList.map((ex, i) =>
+          `  - id: "part${i + 1}" | ตอนที่ ${i + 1}: ${ex.name} (${state.exerciseItemCount} ข้อ × ${state.exercisePointsPerItem} คะแนน = ${scorePerPart} คะแนน)`
+        );
+        const partPillsExample = exList.map((ex, i) => `[✓] ตอนที่ ${i + 1}: ${ex.name} (${scorePerPart} คะแนน)`).join('  ');
 
         const pdfSpec = state.exercisePdf.enabled ? [
-          '🖨️ ระบบพิมพ์ / ดาวน์โหลดใบงาน PDF กระดาษ A4 (ข้อกำหนดสำคัญมาก — ต้องทำงานได้ครบทุกข้อ):',
+          '🚨 [ข้อกำหนดบังคับระดับสูงสุด — ห้ามตัดออกเด็ดขาด] ระบบ Print Studio แบบเลือกพิมพ์เฉพาะตอนที่ต้องการ (Selective Part Print):',
+          'ห้ามสร้าง Print Studio ที่บังคับพิมพ์ใบงานทุกตอนรวมกันโดยไม่มีตัวเลือกตอนเด็ดขาด ต้องออกแบบและเขียนโค้ดให้ครบทุกข้อต่อไปนี้ 100%:',
+          '',
+          '▶ ก. โครงสร้าง UI ภายใน Print Studio Modal (ต้องแยกเป็น 2 แถบชัดเจนบนส่วนหัว Modal):',
+          `  • แถบชั้นที่ 1 (แถบเครื่องมือหลัก): ปุ่มสลับโหมด [📄 ฉบับนักเรียน] / [🔑 ฉบับเฉลยครู] + ปุ่มพิมพ์ 3 ทางเลือก: (1) 🖨️ สั่งพิมพ์ทันที, (2) ↗️ เปิดแท็บใหม่พิมพ์, (3) ⬇️ ดาวน์โหลด (.html) และปุ่มปิด [✕]`,
           state.exercisePdf.selective
             ? [
-                '1. **แถบ/หน้าต่างเลือกชุดใบงานก่อนพิมพ์ (Worksheet Print Selector — ไม่บังคับพิมพ์ทุกตอนพร้อมกัน):**',
-                `   - แสดงรายการ Checkbox ของใบงานทุกตอนที่มีครบตามที่กำหนด ได้แก่: ${partLabels.join(' | ')}`,
-                '   - มีปุ่มควบคุมครบชุด: "เลือกทุกตอน", "ล้างการเลือก", และปุ่มหลัก "🖨️ พิมพ์เฉพาะตอนที่เลือก (A4)" (พร้อมแจ้งเตือนแบบ Toast หากยังไม่ได้ติ๊กเลือกตอนใดเลย)',
-                '2. **ปุ่มพิมพ์ด่วนประจำแต่ละตอน:**',
-                '   - ที่มุมขวาบนของใบงานแต่ละตอน/ชุด ให้มีปุ่ม "🖨️ พิมพ์เฉพาะตอนนี้" เพื่อให้ครูหรือนักเรียนกดพิมพ์แค่ใบงานตอนนั้นได้ทันทีในคลิกเดียว',
-                '3. **กลไกซ่อนตอนที่ไม่ได้เลือกตอนสั่งพิมพ์ (Selective Print Isolation):**',
-                '   - เมื่อสั่งพิมพ์ ตอนที่ไม่ได้ถูกเลือกจะต้องถูกใส่คลาส `.print-hidden` (`display: none !important;` ภายใต้ `@media print`) หรือเรนเดอร์เฉพาะตอนที่ถูกเลือกลงในพื้นที่ `#print-render-target` เท่านั้น เพื่อให้ผลลัพธ์บนกระดาษ A4/PDF แสดงเฉพาะใบงานชุด/ตอนที่เลือกจริง ๆ ไม่พิมพ์ทุกใบงานที่มีรวมกันโดยไม่ต้องการ'
+                '  • แถบชั้นที่ 2 (แถบเลือกตอนใบงานที่จะพิมพ์ — บังคับต้องแสดงตลอดเวลาใต้แถบชั้นที่ 1 ห้ามซ่อนไว้ในเมนูพับหรือ Dropdown):',
+                `    - แสดง Checkbox / Toggle Pill แยกครบทุกตอนตามชื่อตอนจริง: ${partPillsExample}`,
+                '    - มีปุ่มควบคุมด่วน: ปุ่ม [✓ เลือกทั้งหมด] และปุ่ม [✕ ล้างการเลือก]',
+                `    - มีป้ายตัวนับสดอัปเดตทันทีเมื่อคลิก: "เลือกแล้ว X / ${exList.length} ตอน (รวม Y คะแนน)"`,
+                `    - มี Checkbox "[${state.exercisePdf.pageBreakPerPart ? '✓' : ' '}] ขึ้นหน้าใหม่ทุกตอน (1 ตอนต่อหน้า A4)" (ค่าเริ่มต้น: ${state.exercisePdf.pageBreakPerPart ? 'เปิดใช้งาน' : 'ปิดไว้'})`
               ].join('\n')
-            : '1. มีปุ่ม "🖨️ พิมพ์ / ดาวน์โหลดใบงาน PDF (A4)" ที่จัดรูปแบบใบงานลงกระดาษ A4 ได้สวยงาม',
-          state.exercisePdf.modes
-            ? '4. **โหมดสลับพิมพ์ 2 ฉบับ:** มีปุ่มสลับระหว่าง "📄 ฉบับนักเรียน (เว้นเส้นประ/ช่องว่างสำหรับเขียนคำตอบด้วยมือ)" และ "🔑 ฉบับเฉลยครู (แสดงคำตอบที่ถูกต้องและคำอธิบายครบถ้วน)" ทั้งในหน้าต่างตัวอย่างก่อนพิมพ์และตอนพิมพ์จริง'
-            : '4. แสดงใบงานพร้อมพื้นที่เขียนคำตอบชัดเจน',
-          state.exercisePdf.header
-            ? `5. **หัวกระดาษใบงานมาตรฐานครูไทย:** แสดงชื่อโรงเรียน ("${state.schoolName.trim() || 'สถานศึกษา'}"), ใบงานวิชา "${subjectName}", เรื่อง "${topicName}", ระดับชั้น ${state.grade}, ช่องกรอก ชื่อ-นามสกุล / ชั้น / เลขที่ (ดึงจาก localStorage อัตโนมัติถ้ามี) และกรอบคะแนนเต็ม/ที่ได้`
-            : '5. หัวกระดาษแสดงชื่อวิชา เรื่อง และช่องกรอกชื่อผู้เรียน',
-          state.exercisePdf.googleSites
-            ? '6. **การจัดหน้ากระดาษ A4 และรองรับ Google Sites 100%:** กำหนด `@page { size: A4 portrait; margin: 12mm 15mm; }`, ใส่ `break-inside: avoid; page-break-inside: avoid;` ในทุกข้อคำถามเพื่อไม่ให้ข้อสอบถูกตัดครึ่งข้ามหน้า และสร้างหน้าต่าง Print Studio Modal ที่มีปุ่มพิมพ์ 3 ทางเลือก: (ก) สั่งพิมพ์ทันที `window.print()`, (ข) เปิดแท็บใหม่เพื่อพิมพ์ (Blob Standalone HTML เฉพาะตอนที่เลือก), (ค) ดาวน์โหลดไฟล์ใบงาน `.html` (เฉพาะตอนที่เลือก) เพื่อให้ใช้งานได้แม้ฝังบน Google Sites'
-            : '6. กำหนด `@page { size: A4 portrait; margin: 12mm 15mm; }` และ `break-inside: avoid;` ในทุกข้อ'
+            : '  • แถบแสดงรายการตอนที่จะพิมพ์และตัวนับคะแนนรวม',
+          '',
+          state.exercisePdf.partButton
+            ? '▶ ข. ปุ่มลัดบนหน้าเว็บหลัก: ทุกการ์ดตอนของแบบฝึกหัด (ตอนที่ 1 ถึง ตอนที่ ' + exList.length + ') ต้องมีปุ่ม "🖨️ พิมพ์เฉพาะตอนนี้" ที่มุมขวาบน เมื่อคลิกให้เรียก `openPrintStudio(part.id)` เพื่อเปิด Print Studio โดยติ๊กเลือกเฉพาะตอนนั้นเพียงตอนเดียว (เอาตอนอื่นออกทั้งหมดทันที)'
+            : '▶ ข. มีปุ่มเปิด Print Studio ชัดเจนบนหน้าเว็บหลัก',
+          '',
+          '▶ ค. สัญญาโครงสร้างโค้ด JavaScript บังคับ (Data & Function Contract — ห้ามดัดแปลงจนฟังก์ชันเลือกตอนพัง):',
+          '  1. เก็บข้อมูลใบงานทุกตอนในอาร์เรย์กลาง:',
+          '     `const WORKSHEET_PARTS = [{ id: "part1", partNo: 1, title: "...", maxScore: ' + scorePerPart + ', renderStudentHtml: () => "...", renderTeacherHtml: () => "..." }, ...];`',
+          '     รายการตอนทั้งหมดที่ต้องมีครบ:',
+          ...partListDetailed,
+          '  2. เก็บสถานะตอนที่เลือกพิมพ์ด้วย `let selectedPrintParts = new Set(WORKSHEET_PARTS.map(p => p.id));` และสถานะขึ้นหน้าใหม่ `let pageBreakPerPart = ' + String(state.exercisePdf.pageBreakPerPart) + ';`',
+          '  3. ฟังก์ชัน `openPrintStudio(onlyPartId = null)`:',
+          '     - หากส่ง `onlyPartId` มา (เช่นกดปุ่ม "🖨️ พิมพ์เฉพาะตอนนี้") ให้ตั้งค่า `selectedPrintParts = new Set([onlyPartId]);` ทันที',
+          '     - หากไม่ส่งมา (กดปุ่มพิมพ์หลัก) ให้คงค่าที่เลือกไว้ (หรือเลือกทั้งหมดถ้าว่าง) แล้วเปิด Modal พร้อมเรียก `renderPrintSelectorBar()` และ `renderPrintPreview()`',
+          '  4. ฟังก์ชันกลาง `buildSelectedWorksheetHtml(mode)` (หัวใจสำคัญ):',
+          '     - กรองเฉพาะตอนที่ถูกเลือกจริง: `const activeParts = WORKSHEET_PARTS.filter(p => selectedPrintParts.has(p.id));`',
+          state.exercisePdf.dynamicScore
+            ? '     - คำนวณคะแนนเต็มแบบไดนามิกตามตอนที่เลือก: `const dynamicMaxScore = activeParts.reduce((s, p) => s + p.maxScore, 0);` และแสดงบนกรอบคะแนนมุมขวาบนหัวกระดาษเป็น `"....... / " + dynamicMaxScore` (ห้ามฮาร์ดโค้ดคะแนนรวมทุกตอน "' + totalMaxScore + '" ตายตัวเด็ดขาด!)'
+            : '     - แสดงกรอบคะแนนมุมขวาบนหัวกระดาษตามตอนที่เลือก',
+          `     - หัวกระดาษใบงานมาตรฐานครูไทย: แสดงชื่อโรงเรียน ("${state.schoolName.trim() || 'สถานศึกษา'}"), ใบงานวิชา "${subjectName}", เรื่อง "${topicName}", ระดับชั้น ${state.grade}, ป้ายฉบับ (ฉบับนักเรียน/ฉบับเฉลยครู), ช่องกรอก ชื่อ-นามสกุล / ชั้น / เลขที่ (ดึงจาก localStorage อัตโนมัติถ้ามี) และกรอบคะแนนเต็ม dynamicMaxScore`,
+          '     - เรนเดอร์เฉพาะตอนใน `activeParts` (ฉบับนักเรียนเว้นเส้นประ/ช่องเขียนคำตอบด้วยมือ, ฉบับเฉลยครูแสดงเฉลยและคำอธิบายครบ) หาก `pageBreakPerPart === true` ให้ใส่คลาส `page-break-after: always; break-after: page;` ระหว่างแต่ละตอนยกเว้นตอนสุดท้าย',
+          '  5. การอัปเดตแบบ Real-time และการป้องกันค่าว่าง:',
+          '     - ทุกครั้งที่คลิก Checkbox ตอนใด หรือกด `[เลือกทั้งหมด]` / `[ล้างการเลือก]` / สลับฉบับ / ติ๊กขึ้นหน้าใหม่ ให้เรียก `renderPrintPreview()` อัปเดตหน้าตัวอย่าง A4, ตัวนับสด และ `#print-render-target` ทันที',
+          '     - หาก `selectedPrintParts.size === 0` ต้องสั่ง `disabled = true` ให้ปุ่มพิมพ์ทั้ง 3 ปุ่ม และแสดงการ์ดข้อความแนะนำสีนุ่มนวลในพื้นที่พรีวิวว่า "กรุณาเลือกใบงานอย่างน้อย 1 ตอนจากแถบด้านบนก่อนสั่งพิมพ์" (ห้ามใช้ alert() เด็ดขาด)',
+          state.exercisePdf.modesAnd3Ways
+            ? '  6. ปุ่มพิมพ์ทั้ง 3 ทางเลือก (รองรับ Google Sites 100%): (1) สั่งพิมพ์ทันที (`window.print()` พิมพ์เฉพาะ `#print-render-target`), (2) เปิดแท็บใหม่พิมพ์ (สร้าง Blob Standalone HTML พร้อม `@page { size: A4 portrait; margin: 12mm 15mm; }` และ `break-inside: avoid`), และ (3) ดาวน์โหลดไฟล์ใบงาน `.html` — ทั้ง 3 ปุ่มต้องดึง HTML จาก `buildSelectedWorksheetHtml(currentPrintMode)` เท่านั้น เพื่อให้ผลลัพธ์ตรงกับตอนที่เลือกพิมพ์ 100%'
+            : '  6. สั่งพิมพ์เฉพาะ `#print-render-target` ด้วย `@page { size: A4 portrait; margin: 12mm 15mm; }` และ `break-inside: avoid`'
         ] : [];
 
         return [
@@ -1751,7 +1833,7 @@
           '',
           identityBlock,
           '',
-          `✍️ ชุดแบบฝึกหัดออนไลน์ (แบ่งเป็น ${exList.length} ตอน ตอนละ ${state.exerciseItemCount} ข้อ — สร้างโจทย์จริงตรงกับเรื่อง "${topicName}" ครบทุกข้อ):`,
+          `✍️ ชุดแบบฝึกหัดออนไลน์ (แบ่งเป็น ${exList.length} ตอน ตอนละ ${state.exerciseItemCount} ข้อ ข้อละ ${state.exercisePointsPerItem} คะแนน รวมทั้งหมด ${totalMaxScore} คะแนน — สร้างโจทย์จริงตรงกับเรื่อง "${topicName}" ครบทุกข้อ):`,
           ...exList.map((ex, i) => `  ตอนที่ ${i + 1}: ${ex.spec}`),
           `- จัดเป็นแท็บหรือการ์ดแยกตอนชัดเจน ทำออนไลน์ได้ทันที มีปุ่ม "ตรวจคำตอบ", แสดงคะแนนรายตอนและคะแนนรวม, เสียงเอฟเฟกต์ถูก/ผิด, ปุ่ม "ทำใหม่" และบันทึกความคืบหน้าลง \`SERIES_STORAGE_KEY\``,
           '',
@@ -2148,310 +2230,131 @@
         });
         countWrap.appendChild(b);
       });
+
+      const ptsWrap = document.getElementById('exercisePointsPerItemBtns');
+      if (ptsWrap) {
+        ptsWrap.innerHTML = '';
+        [1, 2, 3, 5].forEach(pts => {
+          const active = state.exercisePointsPerItem === pts;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = active
+            ? 'rounded-xl bg-skyEdu px-3 py-1 text-xs font-bold text-white shadow-sm'
+            : 'rounded-xl bg-white px-3 py-1 text-xs font-semibold text-inkSoft hover:bg-sky-100';
+          b.textContent = `${pts} คะแนน/ข้อ`;
+          b.addEventListener('click', () => {
+            playUiSound('click');
+            state.exercisePointsPerItem = pts;
+            clearEditsOnConfigChange();
+            renderExercises();
+            renderPromptStudio();
+          });
+          ptsWrap.appendChild(b);
+        });
+      }
+
+      const activeExList = EXERCISES.filter(e => state.exercises.includes(e.id));
+      const partsCount = activeExList.length;
+      const totalItems = partsCount * state.exerciseItemCount;
+      const totalScore = totalItems * state.exercisePointsPerItem;
+      const summaryEl = document.getElementById('exerciseScoreSummary');
+      if (summaryEl) {
+        summaryEl.textContent = partsCount > 0
+          ? `${partsCount} ตอน · ${totalItems} ข้อ · เต็ม ${totalScore} คะแนน`
+          : 'ยังไม่ได้เลือกตอนของแบบฝึกหัด';
+      }
+
+      renderWorksheetPrintBarPreview();
     }
 
-    function renderGames() {
-      const grid = document.getElementById('gameCardGrid');
-      grid.innerHTML = '';
+    // แสดงตัวอย่างหน้าตาแถบเลือกตอนที่จะปรากฏใน Print Studio แบบอัปเดตสด (คลิกทดสอบได้จริง)
+    function renderWorksheetPrintBarPreview() {
+      const container = document.getElementById('worksheetPrintBarPreview');
+      if (!container) return;
 
-      GAMES.forEach(g => {
-        const active = state.selectedGames.includes(g.id);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = active
-          ? 'flex items-start gap-2.5 rounded-2xl border-2 border-mint bg-emerald-50/90 p-3 text-left shadow-sm transition'
-          : 'flex items-start gap-2.5 rounded-2xl border border-[#E7DCCD] bg-surfaceAlt/40 p-3 text-left transition hover:border-mint/60 hover:bg-white';
-        btn.innerHTML = `
-          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-lg shadow-sm">${g.icon}</span>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-1.5">
-              <span class="text-xs font-bold text-ink sm:text-sm">${g.name}</span>
-              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${active ? 'bg-mint text-white' : 'border border-[#D5C9BA] bg-white text-transparent'}">✓</span>
-            </div>
-            <p class="mt-0.5 text-[11px] leading-snug text-inkSoft">${g.desc}</p>
-            <code class="mt-1 inline-block rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-mintEdge">${g.filename}</code>
-          </div>`;
+      const selectedEx = EXERCISES.filter(e => state.exercises.includes(e.id));
+      const exList = selectedEx.length > 0 ? selectedEx : [EXERCISES[0]];
+      const validIds = exList.map((_, i) => `part${i + 1}`);
+      const scorePerPart = state.exerciseItemCount * state.exercisePointsPerItem;
+
+      if (!Array.isArray(state.previewSelectedPartIds)) {
+        state.previewSelectedPartIds = [...validIds];
+      } else {
+        state.previewSelectedPartIds = state.previewSelectedPartIds.filter(id => validIds.includes(id));
+        if (state.previewSelectedPartIds.length === 0 && validIds.length > 0 && container.dataset.userCleared !== '1') {
+          state.previewSelectedPartIds = [...validIds];
+        }
+      }
+
+      const selSet = new Set(state.previewSelectedPartIds);
+      const selectedCount = selSet.size;
+      const dynamicScore = selectedCount * scorePerPart;
+
+      const pillsHtml = exList.map((ex, i) => {
+        const pid = `part${i + 1}`;
+        const checked = selSet.has(pid);
+        return `
+          <button type="button" data-preview-part="${pid}" class="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition ${
+            checked
+              ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+              : 'border-emerald-200 bg-white text-inkSoft hover:border-emerald-400'
+          }">
+            <span>${checked ? '☑' : '☐'}</span>
+            <span>ตอนที่ ${i + 1}: ${escapeHtml(ex.name)} (${scorePerPart} คะแนน)</span>
+          </button>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-emerald-950">เลือกตอนที่จะพิมพ์:</span>
+            <button type="button" id="previewSelectAllParts" class="rounded-lg bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-800 shadow-sm ring-1 ring-emerald-300 hover:bg-emerald-100">✓ เลือกทั้งหมด</button>
+            <button type="button" id="previewClearAllParts" class="rounded-lg bg-white px-2 py-0.5 text-[10px] font-bold text-rose-700 shadow-sm ring-1 ring-rose-200 hover:bg-rose-50">✕ ล้างทั้งหมด</button>
+          </div>
+          <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+            selectedCount > 0 ? 'bg-amber-200 text-amber-950' : 'bg-rose-100 text-rose-700'
+          }">
+            ${selectedCount > 0
+              ? `เลือกแล้ว ${selectedCount} / ${exList.length} ตอน (หัวกระดาษ: ....... / ${dynamicScore} คะแนน)`
+              : '⚠️ ยังไม่ได้เลือกตอน (ปุ่มพิมพ์ทั้ง 3 จะถูกปิดชั่วคราว)'}
+          </span>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-1.5">${pillsHtml}</div>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/80 pt-2 text-[11px] text-emerald-900">
+          <span>${state.exercisePdf.pageBreakPerPart ? '☑' : '☐'} ขึ้นหน้าใหม่ทุกตอน (1 ตอนต่อหน้า A4)</span>
+          <span class="text-[10px] text-emerald-700">+ ปุ่ม "🖨️ พิมพ์เฉพาะตอนนี้" มุมขวาบนของแต่ละตอน</span>
+        </div>`;
+
+      container.querySelectorAll('[data-preview-part]').forEach(btn => {
         btn.addEventListener('click', () => {
           playUiSound('click');
-          if (state.selectedGames.includes(g.id)) {
-            state.selectedGames = state.selectedGames.filter(id => id !== g.id);
-          } else {
-            state.selectedGames.push(g.id);
-          }
-          clearEditsOnConfigChange();
-          renderGames();
-          renderPromptStudio();
+          const pid = btn.dataset.previewPart;
+          if (selSet.has(pid)) selSet.delete(pid);
+          else selSet.add(pid);
+          state.previewSelectedPartIds = Array.from(selSet);
+          container.dataset.userCleared = state.previewSelectedPartIds.length === 0 ? '1' : '0';
+          renderWorksheetPrintBarPreview();
         });
-        grid.appendChild(btn);
       });
 
-      document.getElementById('gameCountBadge').textContent =
-        state.selectedGames.length > 0 ? `เลือกแล้ว ${state.selectedGames.length} เว็บเกม` : 'ไม่สร้างเว็บเกม';
-
-      document.getElementById('panelBingoConfig').classList.toggle('hidden', !state.selectedGames.includes('bingo'));
-      document.getElementById('panelBoardGameConfig').classList.toggle('hidden', !state.selectedGames.includes('boardgame'));
-      document.getElementById('panelMemoryConfig').classList.toggle('hidden', !state.selectedGames.includes('matching'));
-
-      document.querySelectorAll('.bingo-count-btn').forEach(btn => {
-        const isSel = Number(btn.dataset.bingoCount) === state.bingo.count;
-        btn.className = isSel
-          ? 'bingo-count-btn rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm'
-          : 'bingo-count-btn rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100';
-      });
-
-      const peekWrap = document.getElementById('memPeekDurationBtns');
-      peekWrap.innerHTML = '';
-      [3, 5, 8, 10].forEach(sec => {
-        const isSel = state.memory.peekSeconds === sec;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = isSel
-          ? 'rounded-lg bg-grape px-2.5 py-1 text-xs font-bold text-white shadow-sm'
-          : 'rounded-lg border border-purple-200 bg-white px-2.5 py-1 text-xs font-bold text-purple-900 hover:bg-purple-100';
-        b.textContent = sec === 5 ? '5 วินาที (แนะนำ)' : `${sec} วินาที`;
-        b.addEventListener('click', () => {
+      const btnAll = document.getElementById('previewSelectAllParts');
+      if (btnAll) {
+        btnAll.addEventListener('click', () => {
           playUiSound('click');
-          state.memory.peekSeconds = sec;
-          clearEditsOnConfigChange();
-          renderGames();
-          renderPromptStudio();
+          state.previewSelectedPartIds = [...validIds];
+          container.dataset.userCleared = '0';
+          renderWorksheetPrintBarPreview();
         });
-        peekWrap.appendChild(b);
-      });
-    }
-
-    function renderPostTestControls() {
-      const typeWrap = document.getElementById('postTestTypeBtns');
-      typeWrap.innerHTML = '';
-      POST_TEST_TYPES.forEach(t => {
-        const active = state.postTestType === t.id;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = active
-          ? 'rounded-2xl border-2 border-mango bg-mango/15 p-2.5 text-left shadow-sm transition'
-          : 'rounded-2xl border border-[#E7DCCD] bg-surfaceAlt/50 p-2.5 text-left transition hover:bg-white';
-        b.innerHTML = `<div class="text-xs font-bold text-ink">${t.label}</div><div class="mt-0.5 text-[11px] text-inkSoft">${t.desc}</div>`;
-        b.addEventListener('click', () => {
-          playUiSound('click');
-          state.postTestType = t.id;
-          clearEditsOnConfigChange();
-          renderPostTestControls();
-          renderPromptStudio();
-        });
-        typeWrap.appendChild(b);
-      });
-
-      const cBtns = document.getElementById('choiceCountBtns');
-      cBtns.innerHTML = '';
-      [2, 3, 4, 5].forEach(c => {
-        const active = state.postTestChoices === c;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = active
-          ? 'rounded-xl bg-mango px-3 py-1.5 text-xs font-bold text-ink shadow-sm'
-          : 'rounded-xl border border-[#E7DCCD] bg-surfaceAlt px-3 py-1.5 text-xs font-semibold text-inkSoft hover:bg-white';
-        b.textContent = `${c} ตัวเลือก`;
-        b.addEventListener('click', () => {
-          playUiSound('click');
-          state.postTestChoices = c;
-          clearEditsOnConfigChange();
-          renderPostTestControls();
-          renderPromptStudio();
-        });
-        cBtns.appendChild(b);
-      });
-
-      const qBtns = document.getElementById('questionCountBtns');
-      qBtns.innerHTML = '';
-      [5, 10, 15, 20, 30].forEach(q => {
-        const active = Number(state.postTestQuestionCount) === q;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = active
-          ? 'rounded-xl bg-grape px-2.5 py-1.5 text-xs font-bold text-white shadow-sm'
-          : 'rounded-xl border border-[#E7DCCD] bg-surfaceAlt px-2.5 py-1.5 text-xs font-semibold text-inkSoft hover:bg-white';
-        b.textContent = `${q}`;
-        b.addEventListener('click', () => {
-          playUiSound('click');
-          state.postTestQuestionCount = q;
-          document.getElementById('customQuestionCount').value = q;
-          clearEditsOnConfigChange();
-          renderPostTestControls();
-          renderPromptStudio();
-        });
-        qBtns.appendChild(b);
-      });
-
-      const passWrap = document.getElementById('passPercentBtns');
-      passWrap.innerHTML = '';
-      [50, 60, 70, 80].forEach(pct => {
-        const active = state.passPercent === pct;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = active
-          ? 'rounded-xl bg-mango px-3 py-1 text-xs font-bold text-ink shadow-sm'
-          : 'rounded-xl bg-white px-3 py-1 text-xs font-semibold text-inkSoft hover:bg-mango/15';
-        b.textContent = `≥ ${pct}%`;
-        b.addEventListener('click', () => {
-          playUiSound('click');
-          state.passPercent = pct;
-          clearEditsOnConfigChange();
-          renderPostTestControls();
-          renderPromptStudio();
-        });
-        passWrap.appendChild(b);
-      });
-    }
-
-    function updateBannerLivePreview() {
-      const url = state.bannerUrl.trim();
-      const box = document.getElementById('bannerLivePreviewBox');
-      const img = document.getElementById('bannerLivePreviewImg');
-      const notice = document.getElementById('bannerDriveNotice');
-
-      if (!url) {
-        box.classList.add('hidden');
-        notice.classList.add('hidden');
-        return;
       }
 
-      const driveId = extractDriveId(url);
-      if (driveId) {
-        notice.textContent = `✅ แปลงลิงก์ Google Drive อัตโนมัติเป็น lh3.googleusercontent.com/d/${driveId.slice(0, 12)}...=w2000`;
-        notice.classList.remove('hidden');
-      } else {
-        notice.classList.add('hidden');
-      }
-
-      const mainSrc = driveImg(url);
-      const backupSrc = driveImgBackup(url);
-      img.dataset.retry = '';
-      img.onerror = function () {
-        if (backupSrc && !this.dataset.retry) {
-          this.dataset.retry = '1';
-          this.src = backupSrc;
-        } else {
-          this.src = 'https://placehold.co/800x260/FF9F1C/FFFFFF?text=Banner+Preview+(Fallback)';
-        }
-      };
-      img.src = mainSrc;
-      box.classList.remove('hidden');
-    }
-
-    // เรนเดอร์ฝั่งขวา (Sticky Prompt Studio) แบบ Real-time
-    function renderPromptStudio() {
-      const allApps = buildSeriesApps();
-      const total = allApps.length;
-
-      const seriesId = computeSeriesId();
-      const theme = getActiveTheme();
-      document.getElementById('seriesIdPill').textContent = seriesId;
-      document.getElementById('identitySummaryPills').innerHTML = `
-        <span class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-bold text-ink shadow-sm">${getSubjectMeta().icon} ${escapeHtml(getActiveSubject())} (${escapeHtml(state.grade)})</span>
-        <span class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-semibold text-ink shadow-sm">📌 ${escapeHtml((state.topic.trim() || 'ยังไม่ได้ระบุหัวข้อ').slice(0, 26))}</span>
-        <span class="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-semibold text-ink shadow-sm">
-          <span class="h-2.5 w-2.5 rounded-full" style="background:${theme.hex.primary}"></span>
-          <span class="h-2.5 w-2.5 rounded-full" style="background:${theme.hex.secondary}"></span>
-          ${escapeHtml(theme.hex.primary)}
-        </span>`;
-
-      const doneCount = allApps.filter(a => state.doneApps[a.id]).length;
-      document.getElementById('createdProgressText').textContent = `ส่งให้ AI สร้างแล้ว ${doneCount} / ${total} เว็บแอป`;
-      document.getElementById('createdProgressBar').style.width = total > 0 ? `${Math.round((doneCount / total) * 100)}%` : '0%';
-
-      const tabsWrap = document.getElementById('seriesAppTabs');
-      const emptyNotice = document.getElementById('emptySeriesNotice');
-      const activeWork = document.getElementById('activePromptWorkspace');
-
-      if (total === 0) {
-        tabsWrap.innerHTML = '';
-        emptyNotice.classList.remove('hidden');
-        activeWork.classList.add('hidden');
-        return;
-      }
-
-      emptyNotice.classList.add('hidden');
-      activeWork.classList.remove('hidden');
-
-      if (!allApps.some(a => a.id === state.activeAppId)) {
-        state.activeAppId = allApps[0].id;
-        state.isEditMode = false;
-      }
-
-      const activeApp = allApps.find(a => a.id === state.activeAppId) || allApps[0];
-
-      tabsWrap.innerHTML = '';
-      allApps.forEach(app => {
-        const isCurrent = app.id === activeApp.id;
-        const isDone = Boolean(state.doneApps[app.id]);
-        const len = getPromptTextForApp(app, allApps).length;
-
-        const card = document.createElement('button');
-        card.type = 'button';
-        let cls = 'flex items-start gap-2 rounded-2xl border p-2.5 text-left transition ';
-        if (isCurrent) cls += 'border-2 border-grape bg-grape/10 shadow-sm';
-        else if (isDone) cls += 'border-emerald-300 bg-emerald-50/75 hover:bg-emerald-50';
-        else cls += 'border-[#E7DCCD] bg-white hover:border-grape/50 hover:bg-surfaceAlt/50';
-        card.className = cls;
-
-        card.innerHTML = `
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-base shadow-sm">${app.icon}</span>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="rounded-md px-1.5 py-0.5 text-[10px] font-bold ${app.accentClass}">${escapeHtml(app.stepLabel)}</span>
-              <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold ${isDone ? 'bg-mint text-white' : 'bg-[#EFE5D8] text-inkSoft'}">${isDone ? '✓ สร้างแล้ว' : 'ยังไม่สร้าง'}</span>
-            </div>
-            <div class="mt-0.5 truncate text-xs font-bold text-ink">${escapeHtml(app.title)}</div>
-            <div class="mt-0.5 flex items-center justify-between gap-1 text-[10px] text-inkSoft">
-              <code class="truncate font-semibold text-grapeEdge">${escapeHtml(app.filename)}</code>
-              <span class="shrink-0">${len.toLocaleString()}</span>
-            </div>
-          </div>`;
-        card.addEventListener('click', () => {
+      const btnClear = document.getElementById('previewClearAllParts');
+      if (btnClear) {
+        btnClear.addEventListener('click', () => {
           playUiSound('click');
-          state.activeAppId = app.id;
-          state.isEditMode = false;
-          renderPromptStudio();
+          state.previewSelectedPartIds = [];
+          container.dataset.userCleared = '1';
+          renderWorksheetPrintBarPreview();
         });
-        tabsWrap.appendChild(card);
-      });
-
-      const activeText = getPromptTextForApp(activeApp, allApps);
-      const hasCustomEdit = typeof state.editedPrompts[activeApp.id] === 'string';
-
-      document.getElementById('activeAppStepBadge').textContent = activeApp.stepLabel;
-      document.getElementById('activeAppFilename').textContent = activeApp.filename;
-      document.getElementById('activeAppTitle').textContent = `${activeApp.icon} ${activeApp.title}`;
-      document.getElementById('chkActiveAppDone').checked = Boolean(state.doneApps[activeApp.id]);
-
-      document.getElementById('promptOutputPre').textContent = activeText;
-      document.getElementById('promptEditTextarea').value = activeText;
-      document.getElementById('promptCharCount').textContent = `${activeText.length.toLocaleString()} ตัวอักษร`;
-
-      const statusEl = document.getElementById('promptLenStatus');
-      if (activeText.length <= 4500) {
-        statusEl.textContent = '✅ พอดี 1 แชต Gemini';
-        statusEl.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800';
-      } else {
-        statusEl.textContent = '⚡ รายละเอียดเข้มข้น';
-        statusEl.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900';
-      }
-
-      document.getElementById('btnRevertActiveEdit').classList.toggle('hidden', !hasCustomEdit);
-      document.getElementById('toggleEditPrompt').checked = state.isEditMode;
-      document.getElementById('promptReadBox').classList.toggle('hidden', state.isEditMode);
-      document.getElementById('promptEditTextarea').classList.toggle('hidden', !state.isEditMode);
-      document.getElementById('btnCopyPrompt').textContent = `📋 คัดลอก (${activeApp.filename})`;
-
-      // ปุ่มไปเว็บถัดไป
-      const curIdx = allApps.findIndex(a => a.id === activeApp.id);
-      const nextBtn = document.getElementById('btnNextApp');
-      if (allApps.length <= 1) {
-        nextBtn.classList.add('hidden');
-      } else {
-        nextBtn.classList.remove('hidden');
-        const nextApp = allApps[(curIdx + 1) % allApps.length];
-        nextBtn.textContent = `${nextApp.stepLabel} ➜`;
       }
     }
 
@@ -2477,10 +2380,10 @@
       document.getElementById('exercisePdfEnabled').checked = state.exercisePdf.enabled;
       document.getElementById('exercisePdfSubOpts').classList.toggle('hidden', !state.exercisePdf.enabled);
       document.getElementById('pdfOptSelective').checked = state.exercisePdf.selective;
-      document.getElementById('pdfOptModes').checked = state.exercisePdf.modes;
-      document.getElementById('pdfOptHeader').checked = state.exercisePdf.header;
-      document.getElementById('pdfOptGoogleSites').checked = state.exercisePdf.googleSites;
-
+      document.getElementById('pdfOptPartBtn').checked = state.exercisePdf.partButton;
+      document.getElementById('pdfOptDynamicScore').checked = state.exercisePdf.dynamicScore;
+      document.getElementById('pdfOptModesAnd3Ways').checked = state.exercisePdf.modesAnd3Ways;
+      document.getElementById('pdfOptPageBreak').checked = state.exercisePdf.pageBreakPerPart;
       document.getElementById('bingoOptPhase1').checked = state.bingo.phase1;
       document.getElementById('bingoOptPhase2').checked = state.bingo.phase2;
       document.getElementById('bingoOptPrintStudio').checked = state.bingo.printStudio;
@@ -2650,6 +2553,7 @@
       else if (/เศษส่วน|สมการ|ทศนิยม|คณิต|คูณ|หาร|ร้อยละ|เรขาคณิต/.test(combined)) detectedSubject = 'คณิตศาสตร์';
       else if (/คำเป็น|คำตาย|มาตรา|คำควบกล้ำ|วรรณคดี|ภาษาไทย/.test(combined)) detectedSubject = 'ภาษาไทย';
       else if (/ประวัติศาสตร์|ยุคสมัย|อาณาจักร|โบราณสถาน/.test(combined)) detectedSubject = 'ประวัติศาสตร์';
+      else if (/อิสลาม|อัลลอฮฺ|เตาฮีด|อีมาน|ละหมาด|มุสลิม|กุรอาน|หะดีษ/.test(combined)) detectedSubject = 'อิสลามศึกษา';
       else if (/ประชาธิปไตย|หน้าที่พลเมือง|เศรษฐศาสตร์|ภูมิศาสตร์|ศาสนา|สังคม/.test(combined)) detectedSubject = 'สังคมศึกษา ศาสนา และวัฒนธรรม';
       else if (/english|tense|grammar|vocabulary|verb|noun/.test(combined)) detectedSubject = 'ภาษาอังกฤษ';
 
@@ -2695,7 +2599,7 @@
       try {
         const parts = [{
           text: `คุณคือผู้เชี่ยวชาญการออกแบบสื่อการสอนและเกมการศึกษาสำหรับครูไทย ช่วยวิเคราะห์เอกสารที่แนบมาแล้วส่งคืน JSON ตาม Schema เท่านั้น:
-- detectedSubject: เลือก 1 ค่าจาก ["วิทยาการคำนวณ","วิทยาศาสตร์และเทคโนโลยี","คณิตศาสตร์","ภาษาไทย","สังคมศึกษา ศาสนา และวัฒนธรรม","ประวัติศาสตร์","ภาษาอังกฤษ","สุขศึกษาและศิลปะ","custom"]
+- detectedSubject: เลือก 1 ค่าจาก ["สังคมศึกษา ศาสนา และวัฒนธรรม","ประวัติศาสตร์","วิทยาการคำนวณ","ภาษาไทย","คณิตศาสตร์","วิทยาศาสตร์และเทคโนโลยี","ภาษาอังกฤษ","อิสลามศึกษา","custom"]
 - customSubjectName: ชื่อวิชาถ้า detectedSubject เป็น "custom"
 - detectedGrade: เลือก 1 ค่าจาก ["อ.1","อ.2","อ.3","ป.1","ป.2","ป.3","ป.4","ป.5","ป.6","ม.1","ม.2","ม.3","ม.4","ม.5","ม.6","อาชีวศึกษา","อุดมศึกษา"]
 - detectedTopic: หัวข้อบทเรียนสั้นกระชับจากเอกสารจริง
@@ -2834,6 +2738,9 @@
       const currentText = getPromptTextForApp(activeApp, allApps);
       const subjectName = getActiveSubject();
       const topicName = state.topic.trim() || 'หัวข้อบทเรียน';
+      const worksheetPreserveRule = activeApp.type === 'worksheet'
+        ? '\n3. ต้องคงหัวข้อ "[ข้อกำหนดบังคับระดับสูงสุด — ห้ามตัดออกเด็ดขาด] ระบบ Print Studio แบบเลือกพิมพ์เฉพาะตอนที่ต้องการ (Selective Part Print)", สเปกแถบเลือกตอนชั้นที่ 2, ปุ่ม "🖨️ พิมพ์เฉพาะตอนนี้", และสัญญาโค้ด JS (WORKSHEET_PARTS, selectedPrintParts, openPrintStudio, buildSelectedWorksheetHtml, dynamicMaxScore) ไว้ครบทุกข้อห้ามตัดทอน'
+        : '';
 
       try {
         const payload = {
@@ -2842,8 +2749,8 @@
               text: `ช่วยเกลาและเพิ่มรายละเอียดตัวอย่างเนื้อหา/คำศัพท์/โจทย์สำหรับสร้างเว็บแอปเดี่ยว "${activeApp.filename}" (${activeApp.title}) วิชา "${subjectName}" เรื่อง "${topicName}" ระดับชั้น ${state.grade}
 ข้อบังคับเคร่งครัด:
 1. ต้องคงบล็อก "อัตลักษณ์ชุดบทเรียนร่วม (SERIES_IDENTITY)" รวมถึง seriesId, รหัสสี Hex, BANNER_IMAGE_URL, SERIES_STORAGE_KEY และ NAV_LINKS ไว้ครบถ้วนห้ามแก้ไข
-2. เนื้อหาทั้งหมดต้องตรงกับวิชา "${subjectName}" เรื่อง "${topicName}" ระดับชั้น ${state.grade} 100% ห้ามนำเนื้อหาจากวิชาอื่นมาปน
-3. ตอบกลับเฉพาะตัวพรอมพ์ภาษาไทยที่พร้อมคัดลอกทันที ไม่ต้องมีคำเกริ่นนำหรือสรุปปิดท้าย
+2. เนื้อหาทั้งหมดต้องตรงกับวิชา "${subjectName}" เรื่อง "${topicName}" ระดับชั้น ${state.grade} 100% ห้ามนำเนื้อหาจากวิชาอื่นมาปน${worksheetPreserveRule}
+4. ตอบกลับเฉพาะตัวพรอมพ์ภาษาไทยที่พร้อมคัดลอกทันที ไม่ต้องมีคำเกริ่นนำหรือสรุปปิดท้าย
 
 พรอมพ์ต้นฉบับ:
 ${currentText}`
@@ -3126,14 +3033,16 @@ ${currentText}`
       });
       [
         ['pdfOptSelective', 'selective'],
-        ['pdfOptModes', 'modes'],
-        ['pdfOptHeader', 'header'],
-        ['pdfOptGoogleSites', 'googleSites']
+        ['pdfOptPartBtn', 'partButton'],
+        ['pdfOptDynamicScore', 'dynamicScore'],
+        ['pdfOptModesAnd3Ways', 'modesAnd3Ways'],
+        ['pdfOptPageBreak', 'pageBreakPerPart']
       ].forEach(([id, key]) => {
         document.getElementById(id).addEventListener('change', e => {
           playUiSound('toggle');
           state.exercisePdf[key] = e.target.checked;
           clearEditsOnConfigChange();
+          renderWorksheetPrintBarPreview();
           renderPromptStudio();
         });
       });
