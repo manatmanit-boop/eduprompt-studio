@@ -61,6 +61,17 @@
           </div>
         </div>
 
+        <!-- เปิดไฟล์เสียงจากคลังทันที -->
+        <div class="pt-2 border-t">
+          <label class="text-xs font-semibold text-slate-500">🎵 เลือกเปิดไฟล์เสียงจากคลัง (โฟลเดอร์ sounds) ออกลำโพงทันที:</label>
+          <div class="flex gap-2 mt-1">
+            <select id="quick-sound-select" class="flex-1 border rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="bell_normal.mp3">กำลังโหลดรายชื่อไฟล์เสียง...</option>
+            </select>
+            <button onclick="playSelectedQuickSound()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">▶ เล่นเสียง</button>
+          </div>
+        </div>
+
         <!-- พิมพ์ข้อความประกาศ (TTS) -->
         <div class="pt-2 border-t">
           <label class="text-xs font-semibold text-slate-500">หรือพิมพ์ข้อความให้ระบบอ่านประกาศอัตโนมัติ (TTS):</label>
@@ -94,10 +105,17 @@
           <option value="exam">📝 โหมดวันสอบ</option>
         </select>
       </div>
-      <div class="grid grid-cols-12 gap-2">
-        <input id="sch-time" type="time" class="col-span-4 border rounded-lg px-2 py-2 text-sm">
-        <input id="sch-label" type="text" placeholder="ชื่อคาบ เช่น เข้าแถว, คาบ 1" class="col-span-5 border rounded-lg px-2 py-2 text-sm">
-        <button onclick="addSchedule()" class="col-span-3 bg-blue-600 text-white rounded-lg text-sm font-semibold">+ เพิ่ม</button>
+      <div class="space-y-2 bg-slate-50 p-3 rounded-xl">
+        <div class="grid grid-cols-12 gap-2">
+          <input id="sch-time" type="time" class="col-span-4 border rounded-lg px-2 py-2 text-sm bg-white">
+          <input id="sch-label" type="text" placeholder="ชื่อรายการ เช่น เข้าแถว, หมดคาบ 1" class="col-span-8 border rounded-lg px-2 py-2 text-sm bg-white">
+        </div>
+        <div class="flex gap-2">
+          <select id="sch-sound" class="flex-1 border rounded-lg px-2 py-2 text-sm bg-white">
+            <option value="bell_normal.mp3">กำลังโหลดรายชื่อไฟล์เสียง...</option>
+          </select>
+          <button onclick="addSchedule()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap">+ เพิ่มเวลา</button>
+        </div>
       </div>
       <div id="schedule-list" class="divide-y text-sm"></div>
     </section>
@@ -124,6 +142,7 @@
       <div class="bg-slate-50 p-3 rounded-xl text-sm space-y-1">
         <div>สถานะล่าสุด: <span id="detail-status" class="font-bold">-</span></div>
         <div>อัปเดตสัญญาณชีพเมื่อ: <span id="detail-lastseen" class="text-slate-600">-</span></div>
+        <div>ไฟล์เสียงที่ซิงค์จากเครื่อง PC: <span id="detail-sound-count" class="font-semibold text-blue-700">0 ไฟล์</span></div>
       </div>
 
       <div class="space-y-2 border-t pt-3">
@@ -147,7 +166,7 @@
 
   </main>
 
-  <!-- Firebase SDK (Compat เพื่อความสะดวกในไฟล์เดียว) -->
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -172,6 +191,27 @@
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
         document.getElementById('btn-' + t).classList.toggle('tab-active', t === name);
       });
+    }
+
+    // ==================== โหลดรายชื่อไฟล์เสียงจาก PC อัตโนมัติ ====================
+    db.ref('system/sounds').on('value', snap => {
+      const sounds = snap.val() || ['bell_normal.mp3'];
+      const list = Array.isArray(sounds) ? sounds : Object.values(sounds);
+      document.getElementById('detail-sound-count').textContent = `${list.length} ไฟล์`;
+
+      const optionsHtml = list.map(file => {
+        const displayName = file.replace(/\.(mp3|wav)$/i, '');
+        return `<option value="${file}">🎵 ${displayName} (${file.split('.').pop()})</option>`;
+      }).join('');
+
+      document.getElementById('sch-sound').innerHTML = optionsHtml;
+      document.getElementById('quick-sound-select').innerHTML = optionsHtml;
+    });
+
+    function playSelectedQuickSound() {
+      const file = document.getElementById('quick-sound-select').value;
+      if (!file) return;
+      sendCommand({ type: 'PLAY_SOUND', sound: file });
     }
 
     // ==================== ตรวจสอบสถานะออนไลน์ของ PC ====================
@@ -315,21 +355,34 @@
         const list = document.getElementById('schedule-list');
         const data = snap.val() || {};
         const items = Object.entries(data).sort((a, b) => a[1].time.localeCompare(b[1].time));
-        list.innerHTML = items.length ? items.map(([k, v]) => `
-          <div class="py-2 flex justify-between items-center">
-            <div><span class="font-bold text-blue-700">${v.time} น.</span> — ${v.label}</div>
-            <button onclick="deleteSchedule('${mode}','${k}')" class="text-rose-500 text-xs font-semibold">ลบ</button>
-          </div>`).join('') : '<p class="py-3 text-slate-400 text-center">ยังไม่มีรายการเวลาออด</p>';
+        list.innerHTML = items.length ? items.map(([k, v]) => {
+          const soundName = v.sound || 'bell_normal.mp3';
+          return `
+          <div class="py-2.5 flex justify-between items-center gap-2">
+            <div>
+              <div><span class="font-bold text-blue-700">${v.time} น.</span> — <span class="font-semibold">${v.label}</span></div>
+              <div class="text-xs text-slate-500">🎵 ${soundName}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="sendCommand({type:'PLAY_SOUND', sound:'${soundName}'})" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold">🔊 ลองฟัง</button>
+              <button onclick="deleteSchedule('${mode}','${k}')" class="text-rose-500 text-xs font-semibold px-1">ลบ</button>
+            </div>
+          </div>`;
+        }).join('') : '<p class="py-3 text-slate-400 text-center">ยังไม่มีรายการเวลาออด</p>';
       });
     }
+
     function addSchedule() {
       const mode = document.getElementById('schedule-mode').value;
       const time = document.getElementById('sch-time').value;
       const label = document.getElementById('sch-label').value.trim();
-      if (!time || !label) return Toast.fire({ icon: 'warning', title: 'กรุณาระบุเวลาและชื่อคาบ' });
-      db.ref('schedules/' + mode).push({ time, label, active: true });
+      const sound = document.getElementById('sch-sound').value || 'bell_normal.mp3';
+      if (!time || !label) return Toast.fire({ icon: 'warning', title: 'กรุณาระบุเวลาและชื่อรายการ' });
+      db.ref('schedules/' + mode).push({ time, label, sound, active: true });
       document.getElementById('sch-label').value = '';
+      Toast.fire({ icon: 'success', title: 'เพิ่มตารางออดเรียบร้อย' });
     }
+
     function deleteSchedule(mode, key) { db.ref(`schedules/${mode}/${key}`).remove(); }
 
     // ==================== จัดการปฏิทินรายปี ====================
@@ -343,6 +396,7 @@
           <button onclick="db.ref('calendar/${d}').remove()" class="text-rose-500 text-xs">ลบ</button>
         </div>`).join('') : '<p class="py-3 text-slate-400 text-center">ยังไม่มีการกำหนดวันพิเศษ</p>';
     });
+
     function saveCalendarDay() {
       const date = document.getElementById('cal-date').value;
       const mode = document.getElementById('cal-mode').value;
@@ -357,12 +411,14 @@
       document.getElementById('auto-shutdown-toggle').checked = !!s.auto_shutdown_enabled;
       if (s.auto_shutdown_time) document.getElementById('auto-shutdown-time').value = s.auto_shutdown_time;
     });
+
     function saveShutdownSettings() {
       db.ref('system/settings').set({
         auto_shutdown_enabled: document.getElementById('auto-shutdown-toggle').checked,
         auto_shutdown_time: document.getElementById('auto-shutdown-time').value
       }).then(() => Toast.fire({ icon: 'success', title: 'บันทึกเวลาปิดเครื่องอัตโนมัติแล้ว' }));
     }
+
     function shutdownPCNow() {
       Swal.fire({
         title: 'ยืนยันการปิดเครื่องคอมพิวเตอร์?',
