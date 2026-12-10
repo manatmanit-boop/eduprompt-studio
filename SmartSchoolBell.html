@@ -18,243 +18,297 @@
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
   </style>
 </head>
-<body class="pb-24 sm:pb-12">
+<body class="min-h-screen">
 
-  <!-- แถบแจ้งเตือนภัยกำลังทำงาน (แสดงค้างบนสุดทุกหน้าจนกว่าจะกดยกเลิก) -->
-  <div id="emergency-banner" class="hidden sticky top-0 z-40 bg-red-600 text-white px-4 py-3 shadow-lg animate-pulse">
-    <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div class="font-bold text-sm sm:text-base text-center sm:text-left">
-        🚨 กำลังแจ้งเตือนภัยวนซ้ำ: <span id="emergency-banner-label">เหตุฉุกเฉิน</span>
+  <!-- ==================== หน้าโหลดตรวจสอบสิทธิ์ ==================== -->
+  <div id="auth-loading" class="min-h-screen flex flex-col items-center justify-center p-6 text-slate-500">
+    <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-3"></div>
+    <p class="text-sm font-semibold">กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...</p>
+  </div>
+
+  <!-- ==================== หน้าล็อกอินสำหรับครู ==================== -->
+  <div id="login-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center text-3xl mx-auto shadow-inner">
+          🏫
+        </div>
+        <h1 class="text-xl font-bold text-slate-800">ระบบออดอัจฉริยะ & แจ้งเตือนภัย</h1>
+        <p class="text-xs sm:text-sm text-slate-500">กรุณาเข้าสู่ระบบด้วยบัญชีครูผู้ได้รับอนุญาต</p>
       </div>
-      <button onclick="sendCommand({type:'STOP_AUDIO'})" class="w-full sm:w-auto bg-white text-red-700 font-bold px-4 py-2 rounded-xl text-sm shadow active:scale-95 transition">
-        ⏹️ กดยกเลิก / หยุดเสียงทันที
-      </button>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-600">อีเมลครู (Email)</label>
+          <input id="login-email" type="email" required autocomplete="username" placeholder="teacher@school.ac.th"
+            class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-600">รหัสผ่าน (Password)</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+        </div>
+        <button id="btn-login-submit" type="submit"
+          class="w-full bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md text-sm sm:text-base transition">
+          🔐 เข้าสู่ระบบควบคุม
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-slate-400">
+        ระบบจำกัดสิทธิ์เฉพาะบุคลากรที่ได้รับอนุมัติจากผู้ดูแลระบบเท่านั้น
+      </p>
     </div>
   </div>
 
-  <!-- ส่วนหัว นาฬิกา และสถานะเครื่อง PC -->
-  <header class="bg-blue-800 text-white px-4 py-3.5 shadow-md sticky top-0 z-30">
-    <div class="max-w-2xl mx-auto flex justify-between items-center gap-2">
-      <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold truncate">🏫 ระบบออดอัจฉริยะ & แจ้งเตือนภัย</h1>
-        <div class="flex items-center gap-2 text-xs text-blue-200 mt-0.5">
-          <span>🕒 <span id="live-clock" class="font-semibold text-white">--:--:--</span> น.</span>
-          <span class="hidden sm:inline">• ควบคุมห้องกระจายเสียงออนไลน์</span>
+  <!-- ==================== หน้าแอปหลัก (แสดงเมื่อล็อกอินแล้วเท่านั้น) ==================== -->
+  <div id="app-container" class="hidden pb-24 sm:pb-12">
+
+    <!-- แถบแจ้งเตือนภัยกำลังทำงาน -->
+    <div id="emergency-banner" class="hidden sticky top-0 z-40 bg-red-600 text-white px-4 py-3 shadow-lg animate-pulse">
+      <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="font-bold text-sm sm:text-base text-center sm:text-left">
+          🚨 กำลังแจ้งเตือนภัยวนซ้ำ: <span id="emergency-banner-label">เหตุฉุกเฉิน</span>
+        </div>
+        <button onclick="sendCommand({type:'STOP_AUDIO'})" class="w-full sm:w-auto bg-white text-red-700 font-bold px-4 py-2 rounded-xl text-sm shadow active:scale-95 transition">
+          ⏹️ กดยกเลิก / หยุดเสียงทันที
+        </button>
+      </div>
+    </div>
+
+    <!-- ส่วนหัว นาฬิกา และสถานะเครื่อง PC -->
+    <header class="bg-blue-800 text-white px-4 py-3.5 shadow-md sticky top-0 z-30">
+      <div class="max-w-2xl mx-auto flex justify-between items-center gap-2">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold truncate">🏫 ระบบออดอัจฉริยะ & แจ้งเตือนภัย</h1>
+          <div class="flex items-center gap-2 text-xs text-blue-200 mt-0.5">
+            <span>🕒 <span id="live-clock" class="font-semibold text-white">--:--:--</span> น.</span>
+            <span class="hidden sm:inline truncate">• <span id="header-user-email">-</span></span>
+          </div>
+        </div>
+        <div class="shrink-0 flex items-center gap-1.5">
+          <div id="pc-status-badge" class="flex items-center gap-1.5 bg-slate-900/50 px-2.5 py-1.5 rounded-full text-xs font-semibold">
+            <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+            <span id="status-text">เชื่อมต่อ...</span>
+          </div>
+          <button onclick="handleLogout()" title="ออกจากระบบ" class="bg-blue-900/70 hover:bg-rose-600 text-white px-2.5 py-1.5 rounded-full text-xs font-semibold transition">
+            🚪 ออก
+          </button>
         </div>
       </div>
-      <div id="pc-status-badge" class="shrink-0 flex items-center gap-1.5 bg-slate-900/50 px-3 py-1.5 rounded-full text-xs font-semibold">
-        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-        <span id="status-text">กำลังเชื่อมต่อ...</span>
+    </header>
+
+    <!-- เมนูแท็บสำหรับจอคอมพิวเตอร์ / แท็บเล็ต -->
+    <nav class="hidden sm:block max-w-2xl mx-auto mt-4 px-3">
+      <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm text-sm font-semibold text-slate-600">
+        <button onclick="switchTab('control')" id="d-btn-control" class="py-2.5 rounded-xl transition tab-active-desktop">🚨 ควบคุม/ฉุกเฉิน</button>
+        <button onclick="switchTab('schedule')" id="d-btn-schedule" class="py-2.5 rounded-xl transition">⏰ ตารางออด</button>
+        <button onclick="switchTab('calendar')" id="d-btn-calendar" class="py-2.5 rounded-xl transition">📅 ปฏิทินปี</button>
+        <button onclick="switchTab('settings')" id="d-btn-settings" class="py-2.5 rounded-xl transition">⚙️ เครื่อง PC</button>
       </div>
-    </div>
-  </header>
+    </nav>
 
-  <!-- เมนูแท็บสำหรับจอคอมพิวเตอร์ / แท็บเล็ต -->
-  <nav class="hidden sm:block max-w-2xl mx-auto mt-4 px-3">
-    <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm text-sm font-semibold text-slate-600">
-      <button onclick="switchTab('control')" id="d-btn-control" class="py-2.5 rounded-xl transition tab-active-desktop">🚨 ควบคุม/ฉุกเฉิน</button>
-      <button onclick="switchTab('schedule')" id="d-btn-schedule" class="py-2.5 rounded-xl transition">⏰ ตารางออด</button>
-      <button onclick="switchTab('calendar')" id="d-btn-calendar" class="py-2.5 rounded-xl transition">📅 ปฏิทินปี</button>
-      <button onclick="switchTab('settings')" id="d-btn-settings" class="py-2.5 rounded-xl transition">⚙️ เครื่อง PC</button>
-    </div>
-  </nav>
+    <main class="max-w-2xl mx-auto p-3 sm:p-4 space-y-4">
 
-  <main class="max-w-2xl mx-auto p-3 sm:p-4 space-y-4">
+      <!-- ==================== แท็บ 1: ควบคุม ประกาศ และฉุกเฉิน ==================== -->
+      <section id="tab-control" class="space-y-4">
 
-    <!-- ==================== แท็บ 1: ควบคุม ประกาศ และฉุกเฉิน ==================== -->
-    <section id="tab-control" class="space-y-4">
-
-      <!-- ปุ่มสั่งงานด่วน (กดออด / บอกเวลา / หยุดเสียง) -->
-      <div class="grid grid-cols-3 gap-2">
-        <button onclick="sendCommand({type:'MANUAL_BELL'})" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold py-3 px-2 rounded-2xl shadow-sm text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition">
-          <span class="text-lg">🔔</span><span>กดออดทันที</span>
-        </button>
-        <button onclick="sendCommand({type:'ANNOUNCE_TIME'})" class="bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold py-3 px-2 rounded-2xl shadow-sm text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition">
-          <span class="text-lg">🕒</span><span>บอกเวลาปัจจุบัน</span>
-        </button>
-        <button onclick="sendCommand({type:'STOP_AUDIO'})" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-bold py-3 px-2 rounded-2xl shadow-sm text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition">
-          <span class="text-lg">⏹️</span><span>หยุดเสียงทั้งหมด</span>
-        </button>
-      </div>
-
-      <!-- ประกาศเสียงผ่านมือถือ -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-4">
-        <div class="space-y-2.5">
-          <h2 class="font-bold text-slate-800 text-base">🎙️ พูดประกาศผ่านมือถือ ออกลำโพงโรงเรียน</h2>
-          <button id="btn-record" onclick="toggleRecording()" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm sm:text-base shadow-sm transition">
-            🎤 กดเพื่อเริ่มอัดเสียง
+        <!-- ปุ่มสั่งงานด่วน -->
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="sendCommand({type:'MANUAL_BELL'})" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold py-3 px-2 rounded-2xl shadow-sm text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+            <span class="text-lg">🔔</span><span>กดออดทันที</span>
           </button>
+          <button onclick="sendCommand({type:'ANNOUNCE_TIME'})" class="bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold py-3 px-2 rounded-2xl shadow-sm text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+            <span class="text-lg">🕒</span><span>บอกเวลาปัจจุบัน</span>
+          </button>
+          <button onclick="sendCommand({type:'STOP_AUDIO'})" class="bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-bold py-3 px-2 rounded-2xl shadow-sm text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+            <span class="text-lg">⏹️</span><span>หยุดเสียงทั้งหมด</span>
+          </button>
+        </div>
 
-          <div id="audio-preview-box" class="hidden bg-indigo-50 border border-indigo-100 p-3 rounded-xl space-y-3">
-            <audio id="audio-preview" controls class="w-full h-10"></audio>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <div class="flex items-center justify-between sm:justify-start gap-2 bg-white px-3 py-2 rounded-lg border text-sm">
-                <span class="font-semibold text-slate-600">🔁 เล่นซ้ำ:</span>
-                <select id="voice-repeat" class="font-bold text-indigo-700 bg-transparent focus:outline-none">
+        <!-- ประกาศเสียงผ่านมือถือ -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-4">
+          <div class="space-y-2.5">
+            <h2 class="font-bold text-slate-800 text-base">🎙️ พูดประกาศผ่านมือถือ ออกลำโพงโรงเรียน</h2>
+            <button id="btn-record" onclick="toggleRecording()" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm sm:text-base shadow-sm transition">
+              🎤 กดเพื่อเริ่มอัดเสียง
+            </button>
+
+            <div id="audio-preview-box" class="hidden bg-indigo-50 border border-indigo-100 p-3 rounded-xl space-y-3">
+              <audio id="audio-preview" controls class="w-full h-10"></audio>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div class="flex items-center justify-between sm:justify-start gap-2 bg-white px-3 py-2 rounded-lg border text-sm">
+                  <span class="font-semibold text-slate-600">🔁 เล่นซ้ำ:</span>
+                  <select id="voice-repeat" class="font-bold text-indigo-700 bg-transparent focus:outline-none">
+                    <option value="1">1 รอบ</option>
+                    <option value="2" selected>2 รอบ</option>
+                    <option value="3">3 รอบ</option>
+                    <option value="4">4 รอบ</option>
+                    <option value="5">5 รอบ</option>
+                  </select>
+                </div>
+                <div class="flex gap-2 flex-1">
+                  <button onclick="broadcastVoice()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg font-bold text-sm">📢 ยืนยันส่งออกลำโพง</button>
+                  <button onclick="cancelVoice()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3.5 py-2.5 rounded-lg font-semibold text-sm">ยกเลิก</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- เปิดไฟล์เสียงจากคลังทันที -->
+          <div class="pt-3 border-t space-y-1.5">
+            <label class="text-xs font-semibold text-slate-500">🎵 เลือกเปิดไฟล์เสียงจากคลัง (โฟลเดอร์ sounds) ออกลำโพงทันที:</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="quick-sound-select" class="w-full sm:flex-1 border rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="bell_normal.mp3">กำลังโหลดรายชื่อไฟล์เสียง...</option>
+              </select>
+              <button onclick="playSelectedQuickSound()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition">
+                ▶ เล่นเสียง
+              </button>
+            </div>
+          </div>
+
+          <!-- พิมพ์ข้อความประกาศ (TTS) -->
+          <div class="pt-3 border-t space-y-1.5">
+            <label class="text-xs font-semibold text-slate-500">💬 พิมพ์ข้อความให้ระบบอ่านประกาศอัตโนมัติ (TTS):</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="tts-input" type="text" placeholder="เช่น ขอเชิญหัวหน้าห้องทุกระดับชั้นพบครูเวร..." class="w-full sm:flex-1 border rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <div class="flex gap-2">
+                <select id="tts-repeat" class="border rounded-xl px-2.5 py-2.5 text-sm font-semibold bg-white text-slate-700">
                   <option value="1">1 รอบ</option>
                   <option value="2" selected>2 รอบ</option>
                   <option value="3">3 รอบ</option>
                   <option value="4">4 รอบ</option>
                   <option value="5">5 รอบ</option>
                 </select>
-              </div>
-              <div class="flex gap-2 flex-1">
-                <button onclick="broadcastVoice()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg font-bold text-sm">📢 ยืนยันส่งออกลำโพง</button>
-                <button onclick="cancelVoice()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3.5 py-2.5 rounded-lg font-semibold text-sm">ยกเลิก</button>
+                <button onclick="sendTTS()" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition">
+                  ส่งประกาศ
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- เปิดไฟล์เสียงจากคลังทันที -->
-        <div class="pt-3 border-t space-y-1.5">
-          <label class="text-xs font-semibold text-slate-500">🎵 เลือกเปิดไฟล์เสียงจากคลัง (โฟลเดอร์ sounds) ออกลำโพงทันที:</label>
+        <!-- ระบบแจ้งเตือนภัยฉุกเฉิน -->
+        <div class="bg-red-50 border border-red-200 p-4 rounded-2xl shadow-sm space-y-3">
+          <div>
+            <h2 class="font-bold text-red-700 text-base">🚨 แจ้งเตือนภัยและเหตุฉุกเฉิน (Safety First)</h2>
+            <p class="text-xs text-red-600/80 mt-0.5">*เมื่อกดปุ่ม เสียงไซเรนและคำประกาศจะเล่นวนซ้ำต่อเนื่องจนกว่าจะกดยกเลิก</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button onclick="triggerEmergency('fire', 'เหตุไฟไหม้', 'แจ้งเตือนอัคคีภัย! ขอให้ครูและนักเรียนอพยพไปยังจุดรวมพลทันที')" class="bg-red-600 hover:bg-red-700 active:scale-95 text-white py-3.5 rounded-xl font-bold shadow text-sm sm:text-base transition">🔥 เหตุไฟไหม้</button>
+            <button onclick="triggerEmergency('disaster', 'ภัยธรรมชาติ/น้ำท่วม', 'แจ้งเตือนภัยธรรมชาติ! ขอให้ทุกคนเข้าสู่พื้นที่ปลอดภัยและฟังคำสั่งคุณครู')" class="bg-orange-600 hover:bg-orange-700 active:scale-95 text-white py-3.5 rounded-xl font-bold shadow text-sm sm:text-base transition">🌊 ภัยธรรมชาติ/น้ำท่วม</button>
+            <button onclick="triggerEmergency('intruder', 'บุคคลต้องสงสัย', 'แจ้งเตือนความปลอดภัย! พบบุคคลต้องสงสัย ขอให้คุณครูปิดล็อกประตูห้องเรียนทันที')" class="bg-purple-700 hover:bg-purple-800 active:scale-95 text-white py-3.5 rounded-xl font-bold shadow text-sm sm:text-base transition">⚠️ บุคคลต้องสงสัย</button>
+          </div>
+          <button onclick="sendCommand({type:'STOP_AUDIO'})" class="w-full bg-slate-900 hover:bg-black active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition">
+            ⏹️ ยกเลิกการแจ้งเตือน / หยุดเสียงทั้งหมด
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== แท็บ 2: ตารางเวลาออดอัตโนมัติ ==================== -->
+      <section id="tab-schedule" class="hidden bg-white p-4 rounded-2xl shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+          <h2 class="font-bold text-slate-800 text-base">⏰ ตั้งเวลาออดอัตโนมัติ</h2>
+          <select id="schedule-mode" onchange="loadSchedules()" class="w-full sm:w-auto border rounded-xl px-3 py-2 text-sm font-semibold bg-slate-50">
+            <option value="normal">📘 โหมดวันเรียนปกติ</option>
+            <option value="exam">📝 โหมดวันสอบ</option>
+          </select>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs px-3 py-2 rounded-xl">
+          <strong>ลำดับเสียงอัตโนมัติ:</strong> 🔔 เสียงออด (bell_normal) → 🕒 แจ้งเวลาปัจจุบัน → 🎵 เสียงที่เลือกประจำช่วงเวลา
+        </div>
+
+        <div class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="sch-time" type="time" class="sm:col-span-4 w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+            <input id="sch-label" type="text" placeholder="ชื่อรายการ เช่น เข้าแถว, หมดคาบ 1" class="sm:col-span-8 w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+          </div>
           <div class="flex flex-col sm:flex-row gap-2">
-            <select id="quick-sound-select" class="w-full sm:flex-1 border rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select id="sch-sound" class="w-full sm:flex-1 border rounded-xl px-3 py-2.5 text-sm bg-white">
               <option value="bell_normal.mp3">กำลังโหลดรายชื่อไฟล์เสียง...</option>
             </select>
-            <button onclick="playSelectedQuickSound()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition">
-              ▶ เล่นเสียง
+            <button onclick="addSchedule()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition">
+              + เพิ่มเวลา
             </button>
           </div>
         </div>
 
-        <!-- พิมพ์ข้อความประกาศ (TTS) -->
-        <div class="pt-3 border-t space-y-1.5">
-          <label class="text-xs font-semibold text-slate-500">💬 พิมพ์ข้อความให้ระบบอ่านประกาศอัตโนมัติ (TTS):</label>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="tts-input" type="text" placeholder="เช่น ขอเชิญหัวหน้าห้องทุกระดับชั้นพบครูเวร..." class="w-full sm:flex-1 border rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <div class="flex gap-2">
-              <select id="tts-repeat" class="border rounded-xl px-2.5 py-2.5 text-sm font-semibold bg-white text-slate-700">
-                <option value="1">1 รอบ</option>
-                <option value="2" selected>2 รอบ</option>
-                <option value="3">3 รอบ</option>
-                <option value="4">4 รอบ</option>
-                <option value="5">5 รอบ</option>
-              </select>
-              <button onclick="sendTTS()" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition">
-                ส่งประกาศ
-              </button>
-            </div>
+        <div id="schedule-list" class="divide-y text-sm"></div>
+      </section>
+
+      <!-- ==================== แท็บ 3: ปฏิทินตลอดทั้งปี ==================== -->
+      <section id="tab-calendar" class="hidden bg-white p-4 rounded-2xl shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-800 text-base">📅 จัดการปฏิทินล่วงหน้าทั้งปี</h2>
+        <p class="text-xs text-slate-500">*วันจันทร์–ศุกร์ เป็น "วันเรียนปกติ" และ เสาร์–อาทิตย์ เป็น "วันหยุด" อัตโนมัติ กำหนดเฉพาะวันที่มีการเปลี่ยนแปลง</p>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <input id="cal-date" type="date" class="sm:col-span-5 w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+          <select id="cal-mode" class="sm:col-span-4 w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
+            <option value="holiday">🔴 วันหยุด</option>
+            <option value="exam">📝 วันสอบ</option>
+            <option value="normal">📘 วันเรียนปกติ (ชดเชย)</option>
+          </select>
+          <button onclick="saveCalendarDay()" class="sm:col-span-3 w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 rounded-xl text-sm font-bold transition">บันทึก</button>
+        </div>
+        <div id="calendar-list" class="divide-y text-sm"></div>
+      </section>
+
+      <!-- ==================== แท็บ 4: ตั้งค่าเปิด-ปิดเครื่อง PC ==================== -->
+      <section id="tab-settings" class="hidden bg-white p-4 rounded-2xl shadow-sm space-y-4">
+        <h2 class="font-bold text-slate-800 text-base">💻 จัดการเครื่องคอมพิวเตอร์ห้องกระจายเสียง</h2>
+        <div class="bg-slate-50 p-3.5 rounded-xl text-sm space-y-1.5 border border-slate-100">
+          <div>บัญชีครูที่ใช้งาน: <span id="detail-user-email" class="font-bold text-indigo-700">-</span></div>
+          <div>สถานะเครื่อง PC: <span id="detail-status" class="font-bold">-</span></div>
+          <div>อัปเดตสัญญาณชีพเมื่อ: <span id="detail-lastseen" class="text-slate-600">-</span></div>
+          <div>ไฟล์เสียงที่ซิงค์จากเครื่อง PC: <span id="detail-sound-count" class="font-semibold text-blue-700">0 ไฟล์</span></div>
+        </div>
+
+        <div class="space-y-3 border-t pt-3">
+          <label class="flex items-start gap-2.5 font-semibold text-sm cursor-pointer">
+            <input id="auto-shutdown-toggle" type="checkbox" class="w-5 h-5 mt-0.5 rounded">
+            <span>เปิดใช้งานระบบปิดโปรแกรมและปิดเครื่องคอมพิวเตอร์อัตโนมัติ</span>
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+            <span class="text-sm text-slate-600">เวลาปิดเครื่อง:</span>
+            <input id="auto-shutdown-time" type="time" value="17:00" class="w-full sm:w-auto border rounded-xl px-3 py-2.5 text-sm bg-white">
+            <button onclick="saveShutdownSettings()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition">บันทึกเวลา</button>
           </div>
         </div>
-      </div>
 
-      <!-- ระบบแจ้งเตือนภัยฉุกเฉิน -->
-      <div class="bg-red-50 border border-red-200 p-4 rounded-2xl shadow-sm space-y-3">
-        <div>
-          <h2 class="font-bold text-red-700 text-base">🚨 แจ้งเตือนภัยและเหตุฉุกเฉิน (Safety First)</h2>
-          <p class="text-xs text-red-600/80 mt-0.5">*เมื่อกดปุ่ม เสียงไซเรนและคำประกาศจะเล่นวนซ้ำต่อเนื่องจนกว่าจะกดยกเลิก</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button onclick="triggerEmergency('fire', 'เหตุไฟไหม้', 'แจ้งเตือนอัคคีภัย! ขอให้ครูและนักเรียนอพยพไปยังจุดรวมพลทันที')" class="bg-red-600 hover:bg-red-700 active:scale-95 text-white py-3.5 rounded-xl font-bold shadow text-sm sm:text-base transition">🔥 เหตุไฟไหม้</button>
-          <button onclick="triggerEmergency('disaster', 'ภัยธรรมชาติ/น้ำท่วม', 'แจ้งเตือนภัยธรรมชาติ! ขอให้ทุกคนเข้าสู่พื้นที่ปลอดภัยและฟังคำสั่งคุณครู')" class="bg-orange-600 hover:bg-orange-700 active:scale-95 text-white py-3.5 rounded-xl font-bold shadow text-sm sm:text-base transition">🌊 ภัยธรรมชาติ/น้ำท่วม</button>
-          <button onclick="triggerEmergency('intruder', 'บุคคลต้องสงสัย', 'แจ้งเตือนความปลอดภัย! พบบุคคลต้องสงสัย ขอให้คุณครูปิดล็อกประตูห้องเรียนทันที')" class="bg-purple-700 hover:bg-purple-800 active:scale-95 text-white py-3.5 rounded-xl font-bold shadow text-sm sm:text-base transition">⚠️ บุคคลต้องสงสัย</button>
-        </div>
-        <button onclick="sendCommand({type:'STOP_AUDIO'})" class="w-full bg-slate-900 hover:bg-black active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition">
-          ⏹️ ยกเลิกการแจ้งเตือน / หยุดเสียงทั้งหมด
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== แท็บ 2: ตารางเวลาออดอัตโนมัติ ==================== -->
-    <section id="tab-schedule" class="hidden bg-white p-4 rounded-2xl shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-        <h2 class="font-bold text-slate-800 text-base">⏰ ตั้งเวลาออดอัตโนมัติ</h2>
-        <select id="schedule-mode" onchange="loadSchedules()" class="w-full sm:w-auto border rounded-xl px-3 py-2 text-sm font-semibold bg-slate-50">
-          <option value="normal">📘 โหมดวันเรียนปกติ</option>
-          <option value="exam">📝 โหมดวันสอบ</option>
-        </select>
-      </div>
-
-      <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs px-3 py-2 rounded-xl">
-        <strong>ลำดับเสียงอัตโนมัติ:</strong> 🔔 เสียงออด (bell_normal) → 🕒 แจ้งเวลาปัจจุบัน → 🎵 เสียงที่เลือกประจำช่วงเวลา
-      </div>
-
-      <div class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100">
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="sch-time" type="time" class="sm:col-span-4 w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
-          <input id="sch-label" type="text" placeholder="ชื่อรายการ เช่น เข้าแถว, หมดคาบ 1" class="sm:col-span-8 w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <select id="sch-sound" class="w-full sm:flex-1 border rounded-xl px-3 py-2.5 text-sm bg-white">
-            <option value="bell_normal.mp3">กำลังโหลดรายชื่อไฟล์เสียง...</option>
-          </select>
-          <button onclick="addSchedule()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition">
-            + เพิ่มเวลา
+        <div class="border-t pt-3 space-y-2.5">
+          <button onclick="shutdownPCNow()" class="w-full bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold py-3.5 rounded-xl text-sm sm:text-base transition">
+            ⏻ สั่งปิดเครื่องคอมพิวเตอร์ทันที (ระยะไกล)
+          </button>
+          <button onclick="handleLogout()" class="w-full bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-bold py-3 rounded-xl text-sm transition">
+            🚪 ออกจากระบบบัญชีครู
           </button>
         </div>
-      </div>
+      </section>
 
-      <div id="schedule-list" class="divide-y text-sm"></div>
-    </section>
+    </main>
 
-    <!-- ==================== แท็บ 3: ปฏิทินตลอดทั้งปี ==================== -->
-    <section id="tab-calendar" class="hidden bg-white p-4 rounded-2xl shadow-sm space-y-3">
-      <h2 class="font-bold text-slate-800 text-base">📅 จัดการปฏิทินล่วงหน้าทั้งปี</h2>
-      <p class="text-xs text-slate-500">*วันจันทร์–ศุกร์ เป็น "วันเรียนปกติ" และ เสาร์–อาทิตย์ เป็น "วันหยุด" อัตโนมัติ กำหนดเฉพาะวันที่มีการเปลี่ยนแปลง</p>
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
-        <input id="cal-date" type="date" class="sm:col-span-5 w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
-        <select id="cal-mode" class="sm:col-span-4 w-full border rounded-xl px-3 py-2.5 text-sm bg-white">
-          <option value="holiday">🔴 วันหยุด</option>
-          <option value="exam">📝 วันสอบ</option>
-          <option value="normal">📘 วันเรียนปกติ (ชดเชย)</option>
-        </select>
-        <button onclick="saveCalendarDay()" class="sm:col-span-3 w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-2.5 rounded-xl text-sm font-bold transition">บันทึก</button>
-      </div>
-      <div id="calendar-list" class="divide-y text-sm"></div>
-    </section>
-
-    <!-- ==================== แท็บ 4: ตั้งค่าเปิด-ปิดเครื่อง PC ==================== -->
-    <section id="tab-settings" class="hidden bg-white p-4 rounded-2xl shadow-sm space-y-4">
-      <h2 class="font-bold text-slate-800 text-base">💻 จัดการเครื่องคอมพิวเตอร์ห้องกระจายเสียง</h2>
-      <div class="bg-slate-50 p-3.5 rounded-xl text-sm space-y-1.5 border border-slate-100">
-        <div>สถานะล่าสุด: <span id="detail-status" class="font-bold">-</span></div>
-        <div>อัปเดตสัญญาณชีพเมื่อ: <span id="detail-lastseen" class="text-slate-600">-</span></div>
-        <div>ไฟล์เสียงที่ซิงค์จากเครื่อง PC: <span id="detail-sound-count" class="font-semibold text-blue-700">0 ไฟล์</span></div>
-      </div>
-
-      <div class="space-y-3 border-t pt-3">
-        <label class="flex items-start gap-2.5 font-semibold text-sm cursor-pointer">
-          <input id="auto-shutdown-toggle" type="checkbox" class="w-5 h-5 mt-0.5 rounded">
-          <span>เปิดใช้งานระบบปิดโปรแกรมและปิดเครื่องคอมพิวเตอร์อัตโนมัติ</span>
-        </label>
-        <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
-          <span class="text-sm text-slate-600">เวลาปิดเครื่อง:</span>
-          <input id="auto-shutdown-time" type="time" value="17:00" class="w-full sm:w-auto border rounded-xl px-3 py-2.5 text-sm bg-white">
-          <button onclick="saveShutdownSettings()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition">บันทึกเวลา</button>
-        </div>
-      </div>
-
-      <div class="border-t pt-3">
-        <button onclick="shutdownPCNow()" class="w-full bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold py-3.5 rounded-xl text-sm sm:text-base transition">
-          ⏻ สั่งปิดเครื่องคอมพิวเตอร์ทันที (ระยะไกล)
+    <!-- แถบเมนูด้านล่างสำหรับโทรศัพท์มือถือ -->
+    <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] safe-bottom">
+      <div class="grid grid-cols-4 text-[11px] font-medium text-slate-500">
+        <button onclick="switchTab('control')" id="m-btn-control" class="py-2.5 flex flex-col items-center gap-0.5 tab-active-mobile">
+          <span class="text-lg leading-none">🚨</span><span>ควบคุม</span>
+        </button>
+        <button onclick="switchTab('schedule')" id="m-btn-schedule" class="py-2.5 flex flex-col items-center gap-0.5">
+          <span class="text-lg leading-none">⏰</span><span>ตารางออด</span>
+        </button>
+        <button onclick="switchTab('calendar')" id="m-btn-calendar" class="py-2.5 flex flex-col items-center gap-0.5">
+          <span class="text-lg leading-none">📅</span><span>ปฏิทิน</span>
+        </button>
+        <button onclick="switchTab('settings')" id="m-btn-settings" class="py-2.5 flex flex-col items-center gap-0.5">
+          <span class="text-lg leading-none">⚙️</span><span>เครื่อง PC</span>
         </button>
       </div>
-    </section>
+    </nav>
+  </div>
 
-  </main>
-
-  <!-- แถบเมนูด้านล่างสำหรับโทรศัพท์มือถือ (Bottom Navigation Bar) -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] safe-bottom">
-    <div class="grid grid-cols-4 text-[11px] font-medium text-slate-500">
-      <button onclick="switchTab('control')" id="m-btn-control" class="py-2.5 flex flex-col items-center gap-0.5 tab-active-mobile">
-        <span class="text-lg leading-none">🚨</span><span>ควบคุม</span>
-      </button>
-      <button onclick="switchTab('schedule')" id="m-btn-schedule" class="py-2.5 flex flex-col items-center gap-0.5">
-        <span class="text-lg leading-none">⏰</span><span>ตารางออด</span>
-      </button>
-      <button onclick="switchTab('calendar')" id="m-btn-calendar" class="py-2.5 flex flex-col items-center gap-0.5">
-        <span class="text-lg leading-none">📅</span><span>ปฏิทิน</span>
-      </button>
-      <button onclick="switchTab('settings')" id="m-btn-settings" class="py-2.5 flex flex-col items-center gap-0.5">
-        <span class="text-lg leading-none">⚙️</span><span>เครื่อง PC</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Firebase SDK -->
+  <!-- Firebase SDK (เพิ่ม Authentication) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
@@ -266,21 +320,149 @@
       projectId: "smart-school-bell-4e3d4"
     };
     firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
     const db = firebase.database();
 
     const Toast = Swal.mixin({
       toast: true, position: 'top-end', showConfirmButton: false, timer: 2500
     });
 
-    // ==================== นาฬิกาเรียลไทม์บนแถบหัวข้อ ====================
+    let dbInitialized = false;
+    let currentScheduleRef = null;
+    let lastSeenMs = 0;
+
+    // ==================== ระบบตรวจสอบสิทธิ์การล็อกอิน ====================
+    auth.onAuthStateChanged(user => {
+      document.getElementById('auth-loading').classList.add('hidden');
+      if (user) {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-container').classList.remove('hidden');
+        document.getElementById('header-user-email').textContent = user.email;
+        document.getElementById('detail-user-email').textContent = user.email;
+        if (!dbInitialized) {
+          dbInitialized = true;
+          initDatabaseListeners();
+        }
+      } else {
+        document.getElementById('app-container').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+      }
+    });
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          document.getElementById('login-password').value = '';
+          Toast.fire({ icon: 'success', title: 'เข้าสู่ระบบสำเร็จ' });
+        })
+        .catch(err => {
+          let msg = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+          if (err.code === 'auth/too-many-requests') {
+            msg = 'กรอกรหัสผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่';
+          } else if (err.code === 'auth/network-request-failed') {
+            msg = 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้';
+          }
+          Swal.fire('เข้าสู่ระบบไม่สำเร็จ', msg, 'error');
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.textContent = '🔐 เข้าสู่ระบบควบคุม';
+        });
+    }
+
+    function handleLogout() {
+      Swal.fire({
+        title: 'ออกจากระบบ?',
+        text: 'คุณจะต้องกรอกอีเมลและรหัสผ่านใหม่ในการใช้งานครั้งถัดไป',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        confirmButtonText: 'ออกจากระบบ',
+        cancelButtonText: 'ยกเลิก'
+      }).then(res => {
+        if (res.isConfirmed) {
+          auth.signOut().then(() => location.reload());
+        }
+      });
+    }
+
+    // ==================== เชื่อมต่อฐานข้อมูลเมื่อล็อกอินแล้ว ====================
+    function initDatabaseListeners() {
+      // แถบสถานะแจ้งเตือนภัยวนซ้ำ
+      db.ref('system/emergency_active').on('value', snap => {
+        const data = snap.val();
+        const banner = document.getElementById('emergency-banner');
+        if (data && data.active) {
+          document.getElementById('emergency-banner-label').textContent = data.label || 'เหตุฉุกเฉิน';
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      });
+
+      // รายชื่อไฟล์เสียงจาก PC
+      db.ref('system/sounds').on('value', snap => {
+        const sounds = snap.val() || ['bell_normal.mp3'];
+        const list = Array.isArray(sounds) ? sounds : Object.values(sounds);
+        document.getElementById('detail-sound-count').textContent = `${list.length} ไฟล์`;
+
+        const optionsHtml = list.map(file => {
+          const displayName = file.replace(/\.(mp3|wav)$/i, '');
+          return `<option value="${file}">🎵 ${displayName} (${file.split('.').pop()})</option>`;
+        }).join('');
+
+        document.getElementById('sch-sound').innerHTML = optionsHtml;
+        document.getElementById('quick-sound-select').innerHTML = optionsHtml;
+      });
+
+      // สถานะออนไลน์ของ PC
+      db.ref('system/status').on('value', snap => {
+        const data = snap.val();
+        if (!data) return;
+        lastSeenMs = data.last_seen || 0;
+        document.getElementById('detail-lastseen').textContent = data.last_seen_text || '-';
+        updateOnlineUI(data.online);
+      });
+
+      // ปฏิทินรายปี
+      db.ref('calendar').on('value', snap => {
+        const data = snap.val() || {};
+        const badge = { holiday: '🔴 วันหยุด', exam: '📝 วันสอบ', normal: '📘 วันเรียนปกติ' };
+        const rows = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
+        document.getElementById('calendar-list').innerHTML = rows.length ? rows.map(([d, v]) => `
+          <div class="py-2.5 flex justify-between items-center">
+            <div><span class="font-semibold">${d}</span> : ${badge[v.mode] || v.mode}</div>
+            <button onclick="db.ref('calendar/${d}').remove()" class="bg-rose-50 text-rose-600 px-2.5 py-1 rounded-lg text-xs font-semibold">ลบ</button>
+          </div>`).join('') : '<p class="py-4 text-slate-400 text-center">ยังไม่มีการกำหนดวันพิเศษ</p>';
+      });
+
+      // ตั้งค่าปิดเครื่อง PC
+      db.ref('system/settings').on('value', snap => {
+        const s = snap.val() || {};
+        document.getElementById('auto-shutdown-toggle').checked = !!s.auto_shutdown_enabled;
+        if (s.auto_shutdown_time) document.getElementById('auto-shutdown-time').value = s.auto_shutdown_time;
+      });
+
+      loadSchedules();
+    }
+
+    // ==================== นาฬิกาเรียลไทม์ ====================
     function updateClock() {
       const now = new Date();
-      document.getElementById('live-clock').textContent = now.toLocaleTimeString('th-TH', { hour12: false });
+      const el = document.getElementById('live-clock');
+      if (el) el.textContent = now.toLocaleTimeString('th-TH', { hour12: false });
     }
     updateClock();
     setInterval(updateClock, 1000);
 
-    // ==================== สลับแท็บ (รองรับทั้งมือถือและคอมพ์) ====================
+    // ==================== สลับแท็บ ====================
     function switchTab(name) {
       ['control', 'schedule', 'calendar', 'settings'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
@@ -290,48 +472,11 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== แสดงแถบสถานะเมื่อมีการแจ้งเตือนภัยวนซ้ำ ====================
-    db.ref('system/emergency_active').on('value', snap => {
-      const data = snap.val();
-      const banner = document.getElementById('emergency-banner');
-      if (data && data.active) {
-        document.getElementById('emergency-banner-label').textContent = data.label || 'เหตุฉุกเฉิน';
-        banner.classList.remove('hidden');
-      } else {
-        banner.classList.add('hidden');
-      }
-    });
-
-    // ==================== โหลดรายชื่อไฟล์เสียงจาก PC อัตโนมัติ ====================
-    db.ref('system/sounds').on('value', snap => {
-      const sounds = snap.val() || ['bell_normal.mp3'];
-      const list = Array.isArray(sounds) ? sounds : Object.values(sounds);
-      document.getElementById('detail-sound-count').textContent = `${list.length} ไฟล์`;
-
-      const optionsHtml = list.map(file => {
-        const displayName = file.replace(/\.(mp3|wav)$/i, '');
-        return `<option value="${file}">🎵 ${displayName} (${file.split('.').pop()})</option>`;
-      }).join('');
-
-      document.getElementById('sch-sound').innerHTML = optionsHtml;
-      document.getElementById('quick-sound-select').innerHTML = optionsHtml;
-    });
-
     function playSelectedQuickSound() {
       const file = document.getElementById('quick-sound-select').value;
       if (!file) return;
       sendCommand({ type: 'PLAY_SOUND', sound: file });
     }
-
-    // ==================== ตรวจสอบสถานะออนไลน์ของ PC ====================
-    let lastSeenMs = 0;
-    db.ref('system/status').on('value', snap => {
-      const data = snap.val();
-      if (!data) return;
-      lastSeenMs = data.last_seen || 0;
-      document.getElementById('detail-lastseen').textContent = data.last_seen_text || '-';
-      updateOnlineUI(data.online);
-    });
 
     function updateOnlineUI(flag) {
       const isAlive = flag && (Date.now() - lastSeenMs < 65000);
@@ -350,15 +495,18 @@
         detail.className = "font-bold text-rose-600";
       }
     }
-    setInterval(() => updateOnlineUI(true), 15000);
+    setInterval(() => { if (dbInitialized) updateOnlineUI(true); }, 15000);
 
     // ==================== ส่งคำสั่งไปที่เครื่อง PC ====================
     function sendCommand(payload) {
+      const user = auth.currentUser;
       db.ref('system/command').set({
         ...payload,
+        sender: user ? user.email : 'unknown',
         timestamp: Date.now(),
         processed: false
-      }).then(() => Toast.fire({ icon: 'success', title: 'ส่งคำสั่งไปยังห้องกระจายเสียงแล้ว' }));
+      }).then(() => Toast.fire({ icon: 'success', title: 'ส่งคำสั่งไปยังห้องกระจายเสียงแล้ว' }))
+        .catch(() => Swal.fire('ไม่มีสิทธิ์ส่งคำสั่ง', 'กรุณาตรวจสอบการล็อกอินหรือสิทธิ์ Firebase', 'error'));
     }
 
     function sendTTS() {
@@ -385,7 +533,7 @@
       });
     }
 
-    // ==================== อัดเสียงพูดแปลงเป็น WAV (รองรับ iOS/Android) ====================
+    // ==================== อัดเสียงพูดแปลงเป็น WAV ====================
     let audioCtx, mediaStream, processor, audioChunks = [], recordedBase64 = "";
     let isRecording = false;
 
@@ -463,8 +611,10 @@
 
     // ==================== จัดการตารางออด ====================
     function loadSchedules() {
+      if (currentScheduleRef) currentScheduleRef.off();
       const mode = document.getElementById('schedule-mode').value;
-      db.ref('schedules/' + mode).on('value', snap => {
+      currentScheduleRef = db.ref('schedules/' + mode);
+      currentScheduleRef.on('value', snap => {
         const list = document.getElementById('schedule-list');
         const data = snap.val() || {};
         const items = Object.entries(data).sort((a, b) => a[1].time.localeCompare(b[1].time));
@@ -499,18 +649,6 @@
 
     function deleteSchedule(mode, key) { db.ref(`schedules/${mode}/${key}`).remove(); }
 
-    // ==================== จัดการปฏิทินรายปี ====================
-    db.ref('calendar').on('value', snap => {
-      const data = snap.val() || {};
-      const badge = { holiday: '🔴 วันหยุด', exam: '📝 วันสอบ', normal: '📘 วันเรียนปกติ' };
-      const rows = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
-      document.getElementById('calendar-list').innerHTML = rows.length ? rows.map(([d, v]) => `
-        <div class="py-2.5 flex justify-between items-center">
-          <div><span class="font-semibold">${d}</span> : ${badge[v.mode] || v.mode}</div>
-          <button onclick="db.ref('calendar/${d}').remove()" class="bg-rose-50 text-rose-600 px-2.5 py-1 rounded-lg text-xs font-semibold">ลบ</button>
-        </div>`).join('') : '<p class="py-4 text-slate-400 text-center">ยังไม่มีการกำหนดวันพิเศษ</p>';
-    });
-
     function saveCalendarDay() {
       const date = document.getElementById('cal-date').value;
       const mode = document.getElementById('cal-mode').value;
@@ -518,13 +656,6 @@
       db.ref('calendar/' + date).set({ mode });
       Toast.fire({ icon: 'success', title: 'บันทึกปฏิทินเรียบร้อย' });
     }
-
-    // ==================== ตั้งค่าปิดเครื่อง PC ====================
-    db.ref('system/settings').on('value', snap => {
-      const s = snap.val() || {};
-      document.getElementById('auto-shutdown-toggle').checked = !!s.auto_shutdown_enabled;
-      if (s.auto_shutdown_time) document.getElementById('auto-shutdown-time').value = s.auto_shutdown_time;
-    });
 
     function saveShutdownSettings() {
       db.ref('system/settings').set({
@@ -541,8 +672,6 @@
         confirmButtonText: 'ปิดเครื่องเลย', cancelButtonText: 'ยกเลิก'
       }).then(res => { if (res.isConfirmed) sendCommand({ type: 'SHUTDOWN_NOW' }); });
     }
-
-    loadSchedules();
   </script>
 </body>
 </html>
