@@ -230,12 +230,6 @@
           <div id="aiErrorBox" class="mt-3 hidden rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"></div>
         </section>
 
-        <!-- หัวข้อ 1: วิชา หัวข้อบทเรียน ระดับชั้น โทนสี แบนเนอร์ และหน้าปก -->
-        <section class="rounded-3xl border border-[#EFE5D8] bg-white p-5 shadow-panel">
-          <div class="mb-4 flex items-center gap-2.5 border-b border-[#F3EAE0] pb-3">
-            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-mango/20 font-display text-sm font-bold text-mangoEdge">1</span>
-            <div>
-              <h2 class="font-display text-lg font-bold text-ink">วิชา หัวข้อบทเรียน ระดับชั้น &amp; อัตลักษณ์ร่วม</h2>
         <!-- หัวข้อ 1: วิชา หัวข้อบทเรียน โทนสี และแบนเนอร์ -->
         <section class="rounded-3xl border border-[#EFE5D8] bg-white p-5 shadow-panel">
           <div class="mb-4 flex items-center gap-2.5 border-b border-[#F3EAE0] pb-3">
@@ -2421,6 +2415,326 @@
       renderGames();
       renderPostTestControls();
       renderPromptStudio();
+    }
+
+    function updateBannerLivePreview() {
+      const box = document.getElementById('bannerLivePreviewBox');
+      const img = document.getElementById('bannerLivePreviewImg');
+      const notice = document.getElementById('bannerDriveNotice');
+      const rawUrl = (state.bannerUrl || '').trim();
+
+      if (!state.bannerEnabled || !rawUrl) {
+        if (box) box.classList.add('hidden');
+        if (notice) notice.classList.add('hidden');
+        return;
+      }
+
+      const driveId = extractDriveId(rawUrl);
+      const finalUrl = driveImg(rawUrl);
+      const backupUrl = driveImgBackup(rawUrl);
+
+      if (notice) {
+        if (driveId) {
+          notice.textContent = `✅ แปลงลิงก์ Google Drive อัตโนมัติ (ID: ${driveId})`;
+          notice.classList.remove('hidden');
+        } else {
+          notice.classList.add('hidden');
+        }
+      }
+
+      if (img && box) {
+        img.dataset.retry = '';
+        img.onerror = function () {
+          if (backupUrl && !this.dataset.retry) {
+            this.dataset.retry = '1';
+            this.src = backupUrl;
+          } else {
+            box.classList.add('hidden');
+          }
+        };
+        img.onload = function () {
+          box.classList.remove('hidden');
+        };
+        img.src = finalUrl;
+      }
+    }
+
+    function renderGames() {
+      const grid = document.getElementById('gameCardGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      GAMES.forEach(g => {
+        const active = state.selectedGames.includes(g.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'flex items-start gap-2.5 rounded-2xl border-2 border-mint bg-mint/10 p-3 text-left shadow-sm transition'
+          : 'flex items-start gap-2.5 rounded-2xl border border-[#E7DCCD] bg-surfaceAlt/40 p-3 text-left transition hover:border-mint/60 hover:bg-white';
+        btn.innerHTML = `
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-lg shadow-sm">${g.icon}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-ink sm:text-sm">${g.name}</span>
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${active ? 'bg-mint text-white' : 'border border-[#D5C9BA] bg-white text-transparent'}">✓</span>
+            </div>
+            <p class="mt-0.5 text-[11px] text-inkSoft">${g.desc}</p>
+            <code class="mt-1 inline-block rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-mintEdge">${g.filename}</code>
+          </div>`;
+        btn.addEventListener('click', () => {
+          playUiSound('click');
+          if (state.selectedGames.includes(g.id)) {
+            state.selectedGames = state.selectedGames.filter(id => id !== g.id);
+          } else {
+            state.selectedGames.push(g.id);
+          }
+          clearEditsOnConfigChange();
+          renderGames();
+          renderPromptStudio();
+        });
+        grid.appendChild(btn);
+      });
+
+      const countBadge = document.getElementById('gameCountBadge');
+      if (countBadge) {
+        countBadge.textContent = state.selectedGames.length > 0
+          ? `เลือกแล้ว ${state.selectedGames.length} เว็บเกม`
+          : 'ไม่สร้างเว็บเกม';
+      }
+
+      document.getElementById('panelBingoConfig').classList.toggle('hidden', !state.selectedGames.includes('bingo'));
+      document.getElementById('panelBoardGameConfig').classList.toggle('hidden', !state.selectedGames.includes('boardgame'));
+      document.getElementById('panelMemoryConfig').classList.toggle('hidden', !state.selectedGames.includes('matching'));
+
+      document.querySelectorAll('.bingo-count-btn').forEach(btn => {
+        const isSel = Number(btn.dataset.bingoCount) === state.bingo.count;
+        btn.className = isSel
+          ? 'bingo-count-btn rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm'
+          : 'bingo-count-btn rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100';
+      });
+
+      const peekWrap = document.getElementById('memPeekDurationBtns');
+      if (peekWrap) {
+        peekWrap.innerHTML = '';
+        [3, 5, 8, 10].forEach(sec => {
+          const isSel = state.memory.peekSeconds === sec;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = isSel
+            ? 'rounded-xl bg-grape px-3 py-1 text-xs font-bold text-white shadow-sm'
+            : 'rounded-xl bg-white px-3 py-1 text-xs font-semibold text-inkSoft hover:bg-purple-100';
+          b.textContent = `${sec} วินาที`;
+          b.addEventListener('click', () => {
+            playUiSound('click');
+            state.memory.peekSeconds = sec;
+            clearEditsOnConfigChange();
+            renderGames();
+            renderPromptStudio();
+          });
+          peekWrap.appendChild(b);
+        });
+      }
+    }
+
+    function renderPostTestControls() {
+      const typeWrap = document.getElementById('postTestTypeBtns');
+      if (typeWrap) {
+        typeWrap.innerHTML = '';
+        POST_TEST_TYPES.forEach(t => {
+          const active = state.postTestType === t.id;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = active
+            ? 'rounded-2xl border-2 border-mango bg-mango/15 p-2.5 text-left shadow-sm transition'
+            : 'rounded-2xl border border-[#E7DCCD] bg-surfaceAlt/50 p-2.5 text-left transition hover:bg-white';
+          b.innerHTML = `<div class="text-xs font-bold text-ink">${t.label}</div><div class="mt-0.5 text-[11px] text-inkSoft">${t.desc}</div>`;
+          b.addEventListener('click', () => {
+            playUiSound('click');
+            state.postTestType = t.id;
+            clearEditsOnConfigChange();
+            renderPostTestControls();
+            renderPromptStudio();
+          });
+          typeWrap.appendChild(b);
+        });
+      }
+
+      const choiceWrap = document.getElementById('choiceCountBtns');
+      if (choiceWrap) {
+        choiceWrap.innerHTML = '';
+        [2, 3, 4, 5].forEach(c => {
+          const active = state.postTestChoices === c;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = active
+            ? 'rounded-xl bg-mango px-3 py-1.5 text-xs font-bold text-ink shadow-sm'
+            : 'rounded-xl border border-[#E7DCCD] bg-surfaceAlt px-3 py-1.5 text-xs font-semibold text-inkSoft hover:bg-white';
+          b.textContent = `${c} ตัวเลือก`;
+          b.addEventListener('click', () => {
+            playUiSound('click');
+            state.postTestChoices = c;
+            clearEditsOnConfigChange();
+            renderPostTestControls();
+            renderPromptStudio();
+          });
+          choiceWrap.appendChild(b);
+        });
+      }
+
+      const qWrap = document.getElementById('questionCountBtns');
+      if (qWrap) {
+        qWrap.innerHTML = '';
+        [5, 10, 15, 20].forEach(q => {
+          const active = Number(state.postTestQuestionCount) === q;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = active
+            ? 'rounded-xl bg-grape px-2.5 py-1 text-xs font-bold text-white shadow-sm'
+            : 'rounded-xl border border-[#E7DCCD] bg-surfaceAlt px-2.5 py-1 text-xs font-semibold text-inkSoft hover:bg-white';
+          b.textContent = `${q}`;
+          b.addEventListener('click', () => {
+            playUiSound('click');
+            state.postTestQuestionCount = q;
+            document.getElementById('customQuestionCount').value = q;
+            clearEditsOnConfigChange();
+            renderPostTestControls();
+            renderPromptStudio();
+          });
+          qWrap.appendChild(b);
+        });
+      }
+
+      const passWrap = document.getElementById('passPercentBtns');
+      if (passWrap) {
+        passWrap.innerHTML = '';
+        [60, 70, 80].forEach(pct => {
+          const active = state.passPercent === pct;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = active
+            ? 'rounded-xl bg-mint px-3 py-1 text-xs font-bold text-white shadow-sm'
+            : 'rounded-xl bg-white px-3 py-1 text-xs font-semibold text-inkSoft hover:bg-mint/10';
+          b.textContent = `ร้อยละ ${pct}%`;
+          b.addEventListener('click', () => {
+            playUiSound('click');
+            state.passPercent = pct;
+            clearEditsOnConfigChange();
+            renderPostTestControls();
+            renderPromptStudio();
+          });
+          passWrap.appendChild(b);
+        });
+      }
+    }
+
+    function renderPromptStudio() {
+      const allApps = buildSeriesApps();
+      const seriesId = computeSeriesId();
+      const theme = getActiveTheme();
+
+      const idPill = document.getElementById('seriesIdPill');
+      if (idPill) idPill.textContent = seriesId;
+
+      const summaryPills = document.getElementById('identitySummaryPills');
+      if (summaryPills) {
+        summaryPills.innerHTML = `
+          <span class="rounded-lg bg-white px-2 py-0.5 font-semibold text-ink shadow-sm">${escapeHtml(getActiveSubject())}</span>
+          <span class="rounded-lg bg-white px-2 py-0.5 font-semibold text-ink shadow-sm">${escapeHtml(state.grade)}</span>
+          <span class="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-0.5 font-semibold text-ink shadow-sm">
+            <span class="h-2.5 w-2.5 rounded-full" style="background:${theme.hex.primary}"></span>
+            <span>${escapeHtml(theme.name.split(' ')[0])}</span>
+          </span>`;
+      }
+
+      const totalCount = allApps.length;
+      const doneCount = allApps.filter(a => Boolean(state.doneApps[a.id])).length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      const progText = document.getElementById('createdProgressText');
+      const progBar = document.getElementById('createdProgressBar');
+      if (progText) progText.textContent = `ส่งให้ AI สร้างแล้ว ${doneCount} / ${totalCount} เว็บแอป`;
+      if (progBar) progBar.style.width = `${pct}%`;
+
+      const emptyNotice = document.getElementById('emptySeriesNotice');
+      const workspace = document.getElementById('activePromptWorkspace');
+      const tabsWrap = document.getElementById('seriesAppTabs');
+
+      if (totalCount === 0) {
+        if (tabsWrap) tabsWrap.innerHTML = '';
+        if (emptyNotice) emptyNotice.classList.remove('hidden');
+        if (workspace) workspace.classList.add('hidden');
+        return;
+      }
+
+      if (emptyNotice) emptyNotice.classList.add('hidden');
+      if (workspace) workspace.classList.remove('hidden');
+
+      if (!allApps.some(a => a.id === state.activeAppId)) {
+        state.activeAppId = allApps[0].id;
+        state.isEditMode = false;
+      }
+
+      if (tabsWrap) {
+        tabsWrap.innerHTML = '';
+        allApps.forEach(app => {
+          const isActive = app.id === state.activeAppId;
+          const isDone = Boolean(state.doneApps[app.id]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'flex items-center justify-between gap-2 rounded-2xl border-2 border-grape bg-grape/10 px-3 py-2 text-left shadow-sm transition'
+            : 'flex items-center justify-between gap-2 rounded-2xl border border-[#E7DCCD] bg-surfaceAlt/50 px-3 py-2 text-left transition hover:border-grape/50 hover:bg-white';
+          btn.innerHTML = `
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="text-base">${app.icon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="rounded px-1.5 py-0.2 text-[10px] font-bold ${app.accentClass}">${app.stepLabel}</span>
+                  <span class="truncate text-xs font-bold text-ink">${escapeHtml(app.title)}</span>
+                </div>
+                <code class="text-[10px] text-inkSoft">${app.filename}</code>
+              </div>
+            </div>
+            <span class="shrink-0 text-xs font-bold ${isDone ? 'text-mintEdge' : 'text-inkSoft/40'}">${isDone ? '✅' : '○'}</span>`;
+          btn.addEventListener('click', () => {
+            playUiSound('click');
+            state.activeAppId = app.id;
+            state.isEditMode = false;
+            renderPromptStudio();
+          });
+          tabsWrap.appendChild(btn);
+        });
+      }
+
+      const activeApp = allApps.find(a => a.id === state.activeAppId) || allApps[0];
+      document.getElementById('activeAppStepBadge').textContent = activeApp.stepLabel;
+      document.getElementById('activeAppFilename').textContent = activeApp.filename;
+      document.getElementById('activeAppTitle').textContent = activeApp.title;
+      document.getElementById('chkActiveAppDone').checked = Boolean(state.doneApps[activeApp.id]);
+
+      const isCustomEdited = typeof state.editedPrompts[activeApp.id] === 'string';
+      document.getElementById('btnRevertActiveEdit').classList.toggle('hidden', !isCustomEdited);
+
+      const promptText = getPromptTextForApp(activeApp, allApps);
+      const charLen = promptText.length;
+      document.getElementById('promptCharCount').textContent = `${charLen.toLocaleString()} ตัวอักษร`;
+
+      const lenBadge = document.getElementById('promptLenStatus');
+      if (lenBadge) {
+        if (charLen <= 9500) {
+          lenBadge.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800';
+          lenBadge.textContent = '✅ พอดี 1 แชต';
+        } else {
+          lenBadge.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800';
+          lenBadge.textContent = '⚠️ ค่อนข้างยาว';
+        }
+      }
+
+      document.getElementById('toggleEditPrompt').checked = state.isEditMode;
+      document.getElementById('promptOutputPre').textContent = promptText;
+      document.getElementById('promptEditTextarea').value = promptText;
+      document.getElementById('promptReadBox').classList.toggle('hidden', state.isEditMode);
+      document.getElementById('promptEditTextarea').classList.toggle('hidden', !state.isEditMode);
     }
 
     // ------------------------- 9. อัปโหลดไฟล์ & วิเคราะห์เนื้อหา (PDF.js / Mammoth.js / Gemini AI / Offline) -------------------------
